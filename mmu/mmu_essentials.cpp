@@ -3,7 +3,7 @@
 
 #include "../legend_config.h"
 #include "../debug/log.h"
-#include "../debug/util.h"
+#include "mmu.h"
 
 
 node*
@@ -11,8 +11,15 @@ NewNode ( legend_man* man, node* left, node* right, int type, node_data data )
 {
     assert( man );
 
-    node* result =
+    node* result = ( node* ) find_space_node( man );
+    if ( !result )
+        return nullptr;
+
+    result->left = left;
+    result->right = right;
+    result->type = type;
+    result->data = data; //TODO add checks for data consistency
 
     printlg( "Successfully allocated memory for node.\n\n" );
-    return
+    return result;
 }

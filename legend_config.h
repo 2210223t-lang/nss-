@@ -13,8 +13,8 @@ Errors_legend
 struct
 zone
 {
-    void* data_zone;
-    size_t free_byte;
+    char* data_zone;
+    size_t quantity;
 };
 
 struct
