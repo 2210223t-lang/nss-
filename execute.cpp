@@ -1,73 +1,103 @@
 #include <stdio.h>
 #include <assert.h>
+#include <stdlib.h>
+#include <math.h>
+#include <string.h>
 
+#include "legend_config.h"
 
 char* s = nullptr;
-char* c = nullptr;
 
 
 
-double get_e ( void );
+node*
+get_e ( char** c );
 
 
-double get_n ( void )
+node*
+get_n ( char** c )
 {
     double val = 0;
     bool was_dot = false;
+    uint32_t power = 0;
 
-    while ( '0' <= *c && *c <= '9' )
+    if ( **c <= 'z' && **c >= 'a' )
     {
-        val = *c - '0' + val * 10;
-        c++;
+//fixme
     }
-    return val;
+
+    while ( '0' <= **c &&
+                   **c <= '9' )
+    {
+        val = **c - '0' + val * 10;
+        ( *c )++;
+        if ( was_dot )
+            power++;
+        if ( **c == '.' && !was_dot )
+        {
+            was_dot = true;
+            ( *c )++;
+        }
+        else if ( **c == '.' )
+            abort();
+    }
+    return val / pow( 10, power );
 }
 
 
-double get_p ( void )
+node*
+get_p ( char** c )
 {
-    if ( *c == '(' )
+    if ( **c == '(' )
     {
         c++;
-        double val = get_e();
-        assert( *c == ')' );
+        double val = get_e( c );
+        assert( **c == ')' );
         c++;
         return val;
     }
     else
-        return get_n();
+        return get_n( c );
 }
 
 
-double get_t ( void )
+node*
+get_f ( char** c )
 {
-    double val = get_p();
+//TODO add functions maybe
 
-    while ( *c == '*' || *c == '/' )
+}
+
+
+node*
+get_t ( char** c )
+{
+    double val = get_p( c );
+
+    while ( **c == '*' || **c == '/' )
     {
-        char *backup = c;
-        c++;
+        char *backup = *c;
+        ( *c )++;
 
         if ( *backup == '*' )
-            val *= get_p();
+            val *= get_p( c );
         else
-            val /= get_p();
+            val /= get_p( c );
     }
     return val;
 }
 
 
-double get_e ( void )
+node*
+get_e ( char** c )
 {
-    double val = 0;
+    double val = get_t( c );
 
-    val = get_t();
-
-    while ( *c == '+' || *c == '-' )
+    while ( **c == '+' || **c == '-' )
     {
-        char *backup = c;
-        c++;
-        double val2 = get_e();
+        char *backup = *c;
+        ( *c )++;
+        double val2 = get_e( c );
 
         if ( *backup == '+' )
             val += val2;
@@ -78,19 +108,22 @@ double get_e ( void )
 }
 
 
-double get_g( char *str )
+node*
+get_g ( char *str )
 {
     double val = 0;
     s = str;
-    c = str;
-    return get_e();
+    char *c = str;
+    return get_e( &c );
 }
 
 
 int main ()
 {
-    printf( "%lf", get_g("10*2+5*(20*4+100)+1$" ) );
+    s = strdup( "0.232$" );
+    c = s;
+    printf( "%lf", get_n( ) );
 
-
+    free( s );
     return 0;
 }
