@@ -4,27 +4,40 @@
 #include <math.h>
 #include <string.h>
 
-#include "legend_config.h"
+#include "dsl.h"
+#include "../legend_config.h"
 
 char* s = nullptr;
 
 
 
 node*
-get_e ( char** c );
+get_e ( legend_man* man, char** c );
 
 
 node*
-get_n ( char** c )
+get_var ( legend_man* man, char** c )
+{
+    assert( man );
+    assert( c );
+    assert( *c );
+
+    char* name = nullptr;
+    uint32_t n = 0;
+
+    sscanf( *c, "%m[a-zA-Z_]%n", &name, &n );
+
+
+
+}
+
+
+node*
+get_n ( legend_man* man, char** c )
 {
     double val = 0;
     bool was_dot = false;
     uint32_t power = 0;
-
-    if ( **c <= 'z' && **c >= 'a' )
-    {
-//fixme
-    }
 
     while ( '0' <= **c &&
                    **c <= '9' )
@@ -41,28 +54,31 @@ get_n ( char** c )
         else if ( **c == '.' )
             abort();
     }
-    return val / pow( 10, power );
+    return __KON( val / pow( 10, power ) );
 }
 
 
 node*
-get_p ( char** c )
+get_p ( legend_man* man, char** c )
 {
     if ( **c == '(' )
     {
         c++;
-        double val = get_e( c );
+        node* val = get_e( man, c );
         assert( **c == ')' );
         c++;
         return val;
     }
+    else if ( ( 'a' <= **c && **c <= 'z' ) ||
+              ( 'A' <= **c && **c <= 'Z' ) )
+        get_var( man, c );
     else
-        return get_n( c );
+        return get_n( man, c );
 }
 
 
 node*
-get_f ( char** c )
+get_f ( legend_man* man, char** c )
 {
 //TODO add functions maybe
 
@@ -70,9 +86,9 @@ get_f ( char** c )
 
 
 node*
-get_t ( char** c )
+get_t ( legend_man* man, char** c )
 {
-    double val = get_p( c );
+    node* val = get_p( man, c );
 
     while ( **c == '*' || **c == '/' )
     {
@@ -80,49 +96,49 @@ get_t ( char** c )
         ( *c )++;
 
         if ( *backup == '*' )
-            val *= get_p( c );
+            val = __MUL( val, get_p( man, c ) );
         else
-            val /= get_p( c );
+            val = __DIV( val, get_p( man, c ) );
     }
     return val;
 }
 
 
 node*
-get_e ( char** c )
+get_e ( legend_man* man, char** c )
 {
-    double val = get_t( c );
+    node* val = get_t( man, c );
 
     while ( **c == '+' || **c == '-' )
     {
         char *backup = *c;
         ( *c )++;
-        double val2 = get_e( c );
+        node* val2 = get_e( man, c );
 
         if ( *backup == '+' )
-            val += val2;
+            val = __ADD( val, val2 );
         else
-            val -= val2;
+            val = __SUB( val, val2 );
     }
     return val;
 }
 
 
 node*
-get_g ( char *str )
+get_g ( legend_man* man, char *str )
 {
     double val = 0;
-    s = str;
+
     char *c = str;
-    return get_e( &c );
+    return get_e( man, &c );
 }
 
 
-int main ()
+int
+convert_code ( legend_man* man, char* code )
 {
-    s = strdup( "0.232$" );
-    c = s;
-    printf( "%lf", get_n( ) );
+
+    man->code.top = get_g( man, code );
 
     free( s );
     return 0;

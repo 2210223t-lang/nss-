@@ -4,4 +4,4 @@
 
 
 node*
-NewNode ( legend_man* man, node* left, node* right, int type, node_data data );
+NewNode ( legend_man* man, int type, node_data data, node* left, node* right );
