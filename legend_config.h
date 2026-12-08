@@ -22,6 +22,7 @@ mmu_man
 {
     zone* area;
     size_t quantity;
+    size_t capacity;
 };
 //============Diff global structures============
 union
