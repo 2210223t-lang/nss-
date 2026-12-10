@@ -11,12 +11,14 @@ DATA_TYPES
     VARIA_CODE = 3,
 };
 
+
 enum
 Errors_legend
 {
     Success_leg = 0,
     Error_leg = -1,
 };
+
 //============Names======
 struct
 name_data
@@ -26,6 +28,7 @@ name_data
     size_t age;
     //FIXME add type reading
 };
+
 
 struct
 names_man
@@ -58,7 +61,6 @@ node_data
     size_t   opera;
 };
 
-
 struct
 node
 {
@@ -83,7 +85,6 @@ legend_man
     tree code;
     mmu_man mmu;
     names_man nam;
-
 };
 
 

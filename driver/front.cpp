@@ -38,7 +38,9 @@ get_n ( legend_man* man, char** c )
     double val = 0;
     bool was_dot = false;
     uint32_t power = 0;
+    char* endp = 0;
 
+    val = strtod( *c, &endp );
     while ( '0' <= **c &&
                    **c <= '9' )
     {

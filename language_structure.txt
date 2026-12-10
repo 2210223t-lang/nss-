@@ -1,0 +1,15 @@
+G ::=
+
+
+
+
+
+
+some stuff:
+
+a > b equals  a -|==> b or    a is more honorable than b
+a < b equals  a <==|- b or    a is less honorable than b
+
+while( n ) equals  For next ( n ) years
+
+
