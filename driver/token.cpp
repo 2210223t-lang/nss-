@@ -4,9 +4,9 @@
 #include <string.h>
 #include <cctype>
 
-#include "../legend_config.h"
-#include "../debug/log.h"
-#include "../debug/util.h"
+#include "legend_config.h"
+#include "log.h"
+#include "util.h"
 
 
 

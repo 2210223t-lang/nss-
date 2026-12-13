@@ -1,8 +1,8 @@
 #include <assert.h>
 #include <stdio.h>
 
-#include "../legend_config.h"
-#include "../debug/util.h"
+#include "legend_config.h"
+#include "util.h"
 
 static bool was_init = false;
 
@@ -34,7 +34,7 @@ init_new_zone ( mmu_man* mmu )
             return Error_leg;
 
     mmu->area[ mmu->quantity - 1 ].quantity = 0;
-    mmu->area[ mmu->quantity - 1 ].data_zone = ( char* ) calloc( ZONE_SIZE, sizeof( node ) );
+    mmu->area[ mmu->quantity - 1 ].data_zone = ( char* ) calloc( ZONE_SIZE, sizeof( node_t ) );
 
     checki( mmu->area[ mmu->quantity - 1 ].data_zone, "Error: can't allocate space for new zone." );
     return Success_leg;
@@ -45,7 +45,6 @@ int
 init_mmu ( legend_man* man )
 {
     assert( man );
-
     man->mmu.capacity = MIN_ZONE_QUANTITY;
 
     man->mmu.area = ( zone* ) calloc( MIN_ZONE_QUANTITY, sizeof( zone* ) );
@@ -60,7 +59,7 @@ init_mmu ( legend_man* man )
 
 
 char*
-find_space_node ( legend_man* man )
+find_space_node_t ( legend_man* man )
 {
     assert( man );
 
@@ -70,7 +69,7 @@ find_space_node ( legend_man* man )
         if ( init_new_zone( mmu ) == Error_leg )
             return nullptr;
 
-    return mmu->area[ mmu->quantity - 1 ].data_zone + sizeof( node ) * ( mmu->area[ mmu->quantity - 1 ].quantity++ );
+    return mmu->area[ mmu->quantity - 1 ].data_zone + sizeof( node_t ) * ( mmu->area[ mmu->quantity - 1 ].quantity++ );
 }
 
 

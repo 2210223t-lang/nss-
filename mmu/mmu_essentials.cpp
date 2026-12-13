@@ -1,18 +1,18 @@
 #include <assert.h>
 #include <stdio.h>
 
-#include "../legend_config.h"
-#include "../debug/log.h"
+#include "legend_config.h"
+#include "log.h"
 #include "mmu.h"
 
 
 
-node*
-NewNode ( legend_man* man, int type, node_data data, node* left, node* right )
+node_t*
+Newnode_t ( legend_man* man, int type, node_t_data data, node_t* left, node_t* right )
 {
     assert( man );
 
-    node* result = ( node* ) find_space_node( man );
+    node_t* result = ( node_t* ) find_space_node_t( man );
     if ( !result )
         return nullptr;
 
@@ -21,6 +21,20 @@ NewNode ( legend_man* man, int type, node_data data, node* left, node* right )
     result->type = type;
     result->data = data; //TODO add checks for data consistency
 
-    printlg( "Successfully allocated memory for node.\n\n" );
+    printlg( "Successfully allocated memory for node_t.\n\n" );
     return result;
 }
+
+
+
+node_t*
+get_node_t ( legend_man* man, size_t num )
+{
+    assert( man );
+
+    if ( num > man->mmu.area[ man->mmu.quantity - 1 ] )
+
+
+}
+
+

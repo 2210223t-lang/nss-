@@ -5,17 +5,17 @@
 #include <string.h>
 
 #include "dsl.h"
-#include "../legend_config.h"
+#include "legend_config.h"
 
 char* s = nullptr;
 
 
 
-node*
+node_t*
 get_e ( legend_man* man, char** c );
 
 
-node*
+node_t*
 get_var ( legend_man* man, char** c )
 {
     assert( man );
@@ -32,7 +32,7 @@ get_var ( legend_man* man, char** c )
 }
 
 
-node*
+node_t*
 get_n ( legend_man* man, char** c )
 {
     double val = 0;
@@ -60,13 +60,13 @@ get_n ( legend_man* man, char** c )
 }
 
 
-node*
+node_t*
 get_p ( legend_man* man, char** c )
 {
     if ( **c == '(' )
     {
         c++;
-        node* val = get_e( man, c );
+        node_t* val = get_e( man, c );
         assert( **c == ')' );
         c++;
         return val;
@@ -79,18 +79,22 @@ get_p ( legend_man* man, char** c )
 }
 
 
-node*
+node_t*
 get_f ( legend_man* man, char** c )
 {
-//TODO add functions maybe
+    assert( man );
+    assert(  c );
+    assert( *c );
+
+
 
 }
 
 
-node*
+node_t*
 get_t ( legend_man* man, char** c )
 {
-    node* val = get_p( man, c );
+    node_t* val = get_p( man, c );
 
     while ( **c == '*' || **c == '/' )
     {
@@ -106,16 +110,16 @@ get_t ( legend_man* man, char** c )
 }
 
 
-node*
+node_t*
 get_e ( legend_man* man, char** c )
 {
-    node* val = get_t( man, c );
+    node_t* val = get_t( man, c );
 
     while ( **c == '+' || **c == '-' )
     {
         char *backup = *c;
         ( *c )++;
-        node* val2 = get_e( man, c );
+        node_t* val2 = get_e( man, c );
 
         if ( *backup == '+' )
             val = __ADD( val, val2 );
@@ -126,7 +130,7 @@ get_e ( legend_man* man, char** c )
 }
 
 
-node*
+node_t*
 get_g ( legend_man* man, char *str )
 {
     double val = 0;

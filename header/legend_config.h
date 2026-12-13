@@ -21,7 +21,7 @@ Errors_legend
 
 //============Names======
 struct
-name_data
+name_data_t
 {
     char* name;
     size_t size;
@@ -31,15 +31,15 @@ name_data
 
 
 struct
-names_man
+names_man_t
 {
-    name_data* names;
+    name_data_t* names;
     size_t quantity;
     size_t capacity;
 };
 //=============MMU structures==========
 struct
-zone
+zone_t
 {
     char* data_zone;
     size_t quantity;
@@ -48,13 +48,13 @@ zone
 struct
 mmu_man
 {
-    zone* area;
+    zone_t* area;
     size_t quantity;
     size_t capacity;
 };
 //============Diff global structures============
 union
-node_data
+node_data_t
 {
     double   konst;
     uint64_t varia;
@@ -62,29 +62,29 @@ node_data
 };
 
 struct
-node
+node_t
 {
-    node* left;
-    node* right;
-    node_data data;
+    node_t* left;
+    node_t* right;
+    node_data_t data;
     int type;
 };
 
 
 struct
-tree
+tree_t
 {
-    node* top;
+    node_t* top;
     size_t quantity;
 };
 
 
 struct
-legend_man
+legend_man_t
 {
-    tree code;
+    tree_t code;
     mmu_man mmu;
-    names_man nam;
+    names_man_t nam;
 };
 
 
