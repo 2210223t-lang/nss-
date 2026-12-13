@@ -58,16 +58,17 @@ union
     double   konst;
     uint64_t varia;
     size_t   opera;
+    char*     sent;
 } node_data_t;
 
-typedef
 struct
+node_t
 {
     struct node_t* left;
     struct node_t* right;
     node_data_t data;
     int type;
-} node_t;
+};
 
 typedef
 struct

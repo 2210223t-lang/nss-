@@ -2,10 +2,10 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <math.h>
-#include <string.h>
 
 #include "dsl.h"
 #include "legend_config.h"
+#include "mmu_essentials.h"
 
 char* s = nullptr;
 
@@ -29,6 +29,7 @@ get_var ( legend_man_t* man, char** c )
 
 
 
+    return Newnode( man, VARIA_CODE, node_data_t{ .sent = name }, nullptr, nullptr );
 }
 
 
@@ -140,12 +141,12 @@ get_g ( legend_man_t* man, char *str )
 }
 
 
-int
+Errors_legend
 convert_code ( legend_man_t* man, char* code )
 {
 
     man->code.top = get_g( man, code );
 
     free( s );
-    return 0;
+    return Success_leg;
 }

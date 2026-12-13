@@ -8,7 +8,7 @@
 
 
 node_t*
-Newnode_t ( legend_man* man, int type, node_t_data data, node_t* left, node_t* right )
+Newnode ( legend_man_t* man, int type, node_data_t data, node_t* left, node_t* right )
 {
     assert( man );
 
@@ -27,14 +27,14 @@ Newnode_t ( legend_man* man, int type, node_t_data data, node_t* left, node_t* r
 
 
 
-node_t*
-get_node_t ( legend_man* man, size_t num )
-{
-    assert( man );
-
-    if ( num > man->mmu.area[ man->mmu.quantity - 1 ] )
-
-
-}
+// node_t*
+// get_node_t ( legend_man_t* man, size_t num )
+// {
+//     assert( man );
+//
+//     if ( num > man->mmu.area[ man->mmu.quantity - 1 ] )
+//
+//
+// }
 
 

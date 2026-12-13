@@ -3,11 +3,11 @@
 #include "legend_config.h"
 
 
-int
-init_mmu ( legend_man* man );
+Errors_legend
+init_mmu ( legend_man_t* man );
 
 char*
-find_space_node_t ( legend_man* man );
+find_space_node_t ( legend_man_t* man );
 
-int
-destr_mmu ( legend_man* man );
+Errors_legend
+destr_mmu ( legend_man_t* man );
