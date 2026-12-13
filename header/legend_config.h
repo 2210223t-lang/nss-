@@ -20,71 +20,68 @@ Errors_legend
 };
 
 //============Names======
+typedef
 struct
-name_data_t
 {
     char* name;
     size_t size;
     size_t age;
     //FIXME add type reading
-};
+} name_data_t;
 
-
+typedef
 struct
-names_man_t
 {
     name_data_t* names;
     size_t quantity;
     size_t capacity;
-};
+} names_man_t;
 //=============MMU structures==========
+typedef
 struct
-zone_t
 {
     char* data_zone;
     size_t quantity;
-};
+} zone_t;
 
+typedef
 struct
-mmu_man
 {
     zone_t* area;
     size_t quantity;
     size_t capacity;
-};
+} mmu_man_t;
 //============Diff global structures============
+typedef
 union
-node_data_t
 {
     double   konst;
     uint64_t varia;
     size_t   opera;
-};
+} node_data_t;
 
+typedef
 struct
-node_t
 {
-    node_t* left;
-    node_t* right;
+    struct node_t* left;
+    struct node_t* right;
     node_data_t data;
     int type;
-};
+} node_t;
 
-
+typedef
 struct
-tree_t
 {
     node_t* top;
     size_t quantity;
-};
+} tree_t;
 
-
+typedef
 struct
-legend_man_t
 {
     tree_t code;
-    mmu_man mmu;
+    mmu_man_t mmu;
     names_man_t nam;
-};
+} legend_man_t;
 
 

@@ -11,7 +11,7 @@
 
 
 int
-tokenize ( legend_man* man, char* text )
+tokenize ( legend_man_t* man, char* text )
 {
     assert( man );
     assert( text );

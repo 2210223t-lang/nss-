@@ -12,11 +12,11 @@ char* s = nullptr;
 
 
 node_t*
-get_e ( legend_man* man, char** c );
+get_e ( legend_man_t* man, char** c );
 
 
 node_t*
-get_var ( legend_man* man, char** c )
+get_var ( legend_man_t* man, char** c )
 {
     assert( man );
     assert( c );
@@ -33,7 +33,7 @@ get_var ( legend_man* man, char** c )
 
 
 node_t*
-get_n ( legend_man* man, char** c )
+get_n ( legend_man_t* man, char** c )
 {
     double val = 0;
     bool was_dot = false;
@@ -61,7 +61,7 @@ get_n ( legend_man* man, char** c )
 
 
 node_t*
-get_p ( legend_man* man, char** c )
+get_p ( legend_man_t* man, char** c )
 {
     if ( **c == '(' )
     {
@@ -80,7 +80,7 @@ get_p ( legend_man* man, char** c )
 
 
 node_t*
-get_f ( legend_man* man, char** c )
+get_f ( legend_man_t* man, char** c )
 {
     assert( man );
     assert(  c );
@@ -92,7 +92,7 @@ get_f ( legend_man* man, char** c )
 
 
 node_t*
-get_t ( legend_man* man, char** c )
+get_t ( legend_man_t* man, char** c )
 {
     node_t* val = get_p( man, c );
 
@@ -111,7 +111,7 @@ get_t ( legend_man* man, char** c )
 
 
 node_t*
-get_e ( legend_man* man, char** c )
+get_e ( legend_man_t* man, char** c )
 {
     node_t* val = get_t( man, c );
 
@@ -131,7 +131,7 @@ get_e ( legend_man* man, char** c )
 
 
 node_t*
-get_g ( legend_man* man, char *str )
+get_g ( legend_man_t* man, char *str )
 {
     double val = 0;
 
@@ -141,7 +141,7 @@ get_g ( legend_man* man, char *str )
 
 
 int
-convert_code ( legend_man* man, char* code )
+convert_code ( legend_man_t* man, char* code )
 {
 
     man->code.top = get_g( man, code );
