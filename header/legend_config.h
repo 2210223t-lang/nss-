@@ -9,8 +9,23 @@ DATA_TYPES
     KONST_CODE = 1,
     OPERA_CODE = 2,
     VARIA_CODE = 3,
+    SENT_CODE  = 4,
 };
 
+enum
+OPERA_CODES
+{
+    CLOS_BRACKET = 1,
+    OPEN_BRACKET = 2,
+    MORE = 3,
+    LESS = 4,
+    PLUS = 5,
+    MINUS = 6,
+    DIV = 7,
+    POW = 8,
+    MUL = 9,
+
+};
 
 enum
 Errors_legend
@@ -52,6 +67,13 @@ struct
     size_t capacity;
 } mmu_man_t;
 //============Diff global structures============
+struct
+terminal_word
+{
+    const char* label;
+    uint64_t code;
+};
+
 typedef
 union
 {

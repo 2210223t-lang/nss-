@@ -10,6 +10,58 @@
 #include "mmu_essentials.h"
 
 
+static const terminal_word list[ 100 ] = { { "gains", PLUS }, { "forfeits", MINUS },
+    { "-|==>", MORE }, { "<==|-", LESS }, { "magnified", MUL }, { "divided", DIV }, { "(", OPEN_BRACKET },
+    { ")", CLOS_BRACKET }, { nullptr, 0 } };
+
+
+static char*
+read_opera ( char** cursor )
+{
+    assert( cursor );
+
+    int count = 0;
+    char* res = nullptr;
+
+     while ( **cursor == ')' && **cursor == '(' || **cursor == '=' || **cursor == '>' || **cursor == '<' ||
+                **cursor == '-' || **cursor == '|' || **cursor == '/' )
+        {
+            count++;
+            ( *cursor )++;
+        }
+        res = ( char* ) calloc( count + 1, sizeof ( char ) );
+        checkp( res, "Error: can't allocate enough space" );
+
+        memcpy( res, ( *cursor ) - count, count );
+        res[ count ] = '\0';
+        return res;
+
+}
+
+
+static char*
+read_word ( char** cursor )
+{
+    assert( cursor );
+
+    int count = 0;
+    char* res = nullptr;
+
+    while( ( 'a' <= **cursor && **cursor <= 'z' ) ||
+               ( 'A' <= **cursor && **cursor <= 'Z' ) || **cursor == '_' )
+    {
+        ( *cursor )++;
+        count++;
+    }
+
+    res = ( char* ) calloc( count + 1, sizeof ( char ) );
+    checkp( res, "Error: can't allocate enough space" );
+
+    memcpy( res, ( *cursor ) - count, count );
+    res[ count ] = '\0';
+    return res;
+}
+
 
 static Errors_legend
 handle_word ( legend_man_t* man, char** cursor, node_t** curr )
@@ -19,19 +71,27 @@ handle_word ( legend_man_t* man, char** cursor, node_t** curr )
     assert( *cursor );
     assert( curr );
 
+    node_t* res = nullptr;
     char* name = nullptr;
     uint32_t n = 0;
+    int i = 0;
 
-    sscanf( *cursor, "%m[a-zA-Z_]%n", &name, &n );
+    name = read_word( cursor );
 
-    node_t* result =  Newnode( man, VARIA_CODE, node_data_t{ .sent = name }, *curr, nullptr );
-    checki( result, "Error: nullptr node allocation" );
+    while ( list[ i ].label && !res )
+    {
+        if ( !strcmp( list[ i ].label, name ) )
+            res = Newnode( man, OPERA_CODE, { .opera = list[ i ].code }, *curr, nullptr );
+        i++;
+    }
+    if ( !res )
+        res =  Newnode( man, VARIA_CODE, node_data_t{ .sent = name }, *curr, nullptr );
+    checki( res, "Error: nullptr node allocation" );
 
     if ( *curr )
-        ( *curr )->right = result;
+        ( *curr )->right = res;
 
-    *curr = result;
-    ( *cursor ) += n;
+    *curr = res;
 
     return Success_leg;
 }
@@ -68,7 +128,8 @@ is_opera ( char cursor )
 
     if ( cursor == '-' || cursor == '+' || cursor == '|' ||
          cursor == '/' || cursor == '*' || cursor == '=' ||
-         cursor == '>' || cursor == '<' )
+         cursor == '>' || cursor == '<' || cursor == ')' ||
+         cursor == '(' )
         return true;
 
     return false;
@@ -85,16 +146,24 @@ handle_opera ( legend_man_t* man, char** cursor, node_t** curr )
 
     char* val = nullptr;
     node_t* res = nullptr;
+    int code = 0;
     uint32_t offset = 0;
+    int i = 0;
 
-    sscanf( *cursor, "%m[+=-|<>/]%n", &val, &offset );
+    val = read_opera( cursor );
 
-    res = Newnode( man, OPERA_CODE, node_data_t{ .sent = val }, *curr, nullptr );
+    while ( list[ i ].label && !res )
+    {
+        if ( !strcmp( list[ i ].label, val ) )
+            res = Newnode( man, OPERA_CODE, node_data_t{ .opera = list[ i ].code }, *curr, nullptr );
+        i++;
+    }
+    if ( !res )
+        res = Newnode( man, SENT_CODE, node_data_t{ .sent = val }, *curr, nullptr );
 
     if ( *curr )
         ( *curr )->right = res;
 
-    ( *cursor ) += offset;
     *curr = res;
 
     return Success_leg;
@@ -133,11 +202,10 @@ tokenize ( legend_man_t* man, char* text )
                 else if ( is_opera( *cursor ) )
                     handle_opera( man, &cursor, &curr );
                 else
+                {
                     fprintf( stderr, "Error in %zd position", cursor - text );
                     return Error_leg;
+                }
         }
     }
-
-
-
 }

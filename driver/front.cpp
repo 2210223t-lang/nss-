@@ -2,6 +2,7 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <math.h>
+#include <string.h>
 
 #include "dsl.h"
 #include "legend_config.h"
@@ -12,64 +13,44 @@ char* s = nullptr;
 
 
 node_t*
-get_e ( legend_man_t* man, char** c );
+get_e ( legend_man_t* man, node_t* prev, node_t* curr );
 
 
 node_t*
-get_var ( legend_man_t* man, char** c )
+get_var ( legend_man_t* man, node_t* prev, node_t* curr )
 {
     assert( man );
-    assert( c );
-    assert( *c );
+    assert( curr );
 
-    char* name = nullptr;
-    uint32_t n = 0;
-
-    sscanf( *c, "%m[a-zA-Z_]%n", &name, &n );
-
-
-
-    return Newnode( man, VARIA_CODE, node_data_t{ .sent = name }, nullptr, nullptr );
+    curr->type = VARIA_CODE;
+    //TODO add variable list
+    return curr;
 }
 
 
 node_t*
-get_n ( legend_man_t* man, char** c )
+get_n ( legend_man_t* man, node_t* prev, node_t* curr )
 {
-    double val = 0;
-    bool was_dot = false;
-    uint32_t power = 0;
-    char* endp = 0;
+    assert( man );
+    assert( curr );
 
-    val = strtod( *c, &endp );
-    while ( '0' <= **c &&
-                   **c <= '9' )
-    {
-        val = **c - '0' + val * 10;
-        ( *c )++;
-        if ( was_dot )
-            power++;
-        if ( **c == '.' && !was_dot )
-        {
-            was_dot = true;
-            ( *c )++;
-        }
-        else if ( **c == '.' )
-            abort();
-    }
-    return __KON( val / pow( 10, power ) );
+    curr->type = VARIA_CODE;
+    return curr;
 }
 
 
 node_t*
-get_p ( legend_man_t* man, char** c )
+get_p ( legend_man_t* man, node_t* prev, node_t* curr )
 {
-    if ( **c == '(' )
+    if ( curr->type != KONST_CODE && !strcmp( curr->data.sent, "(" ) )//TODO add '(' definition
     {
-        c++;
-        node_t* val = get_e( man, c );
-        assert( **c == ')' );
-        c++;
+        curr->type = OPERA_CODE;
+        curr->data.opera = OPEN_BRACKET;
+        prev = curr;
+        curr = curr->right;
+        node_t* val = get_e( man, prev, curr );
+        assert( !strcmp( curr->data.sent, ")" ) );
+        curr->data;
         return val;
     }
     else if ( ( 'a' <= **c && **c <= 'z' ) ||
@@ -81,7 +62,7 @@ get_p ( legend_man_t* man, char** c )
 
 
 node_t*
-get_f ( legend_man_t* man, char** c )
+get_f ( legend_man_t* man, node_t* prev, node_t* curr )
 {
     assert( man );
     assert(  c );
@@ -93,7 +74,7 @@ get_f ( legend_man_t* man, char** c )
 
 
 node_t*
-get_t ( legend_man_t* man, char** c )
+get_t ( legend_man_t* man, node_t* prev, node_t* curr )
 {
     node_t* val = get_p( man, c );
 
@@ -112,40 +93,39 @@ get_t ( legend_man_t* man, char** c )
 
 
 node_t*
-get_e ( legend_man_t* man, char** c )
+get_e ( legend_man_t* man, node_t* prev, node_t* curr )
 {
-    node_t* val = get_t( man, c );
+    node_t* val = get_t( man, prev, curr );
 
-    while ( **c == '+' || **c == '-' )
+    while ( curr->type != KONST_CODE_CODE &&
+          ( !strcmp( curr->data.sent, '+' ) || !strcmp( curr->data.sent, "gains" ) ||
+            !strcmp( curr->data.sent, '-' ) || !strcmp( curr->data.sent, "forfeits" ) ) )
     {
-        char *backup = *c;
-        ( *c )++;
-        node_t* val2 = get_e( man, c );
+        node_t* val2 = get_e( man, curr, curr->right );
 
-        if ( *backup == '+' )
+        if ( !strcmp( curr->data.sent, "+" ) || !strcmp( curr->data.sent, "gains" ) )
             val = __ADD( val, val2 );
         else
             val = __SUB( val, val2 );
     }
-    return val;
+    return curr;
 }
 
 
 node_t*
-get_g ( legend_man_t* man, char *str )
+get_g ( legend_man_t* man  )
 {
     double val = 0;
 
-    char *c = str;
-    return get_e( man, &c );
+    return get_e( man, nullptr, man->code );
 }
 
 
 Errors_legend
-convert_code ( legend_man_t* man, char* code )
+range_code ( legend_man_t* man )
 {
 
-    man->code.top = get_g( man, code );
+    man->code.top = get_g( man );
 
     free( s );
     return Success_leg;

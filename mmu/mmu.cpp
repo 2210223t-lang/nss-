@@ -47,7 +47,7 @@ init_mmu ( legend_man_t* man )
     assert( man );
     man->mmu.capacity = MIN_ZONE_QUANTITY;
 
-    man->mmu.area = ( zone_t* ) calloc( MIN_ZONE_QUANTITY, sizeof( zone_t* ) );
+    man->mmu.area = ( zone_t* ) calloc( MIN_ZONE_QUANTITY, sizeof( zone_t ) );
     checki( man->mmu.area, "Error: can't allocate space for mmu." );
 
     if ( init_new_zone( &man->mmu ) != Success_leg )
