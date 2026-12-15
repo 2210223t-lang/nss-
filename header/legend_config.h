@@ -15,15 +15,22 @@ DATA_TYPES
 enum
 OPERA_CODES
 {
-    CLOS_BRACKET = 1,
-    OPEN_BRACKET = 2,
-    MORE = 3,
-    LESS = 4,
-    PLUS = 5,
-    MINUS = 6,
-    DIV = 7,
-    POW = 8,
-    MUL = 9,
+    CLOS_BRACKET_INTERP = 1,
+    OPEN_BRACKET_INTERP = 2,
+    MORE_INTERP = 3,
+    LESS_INTERP = 4,
+    PLUS_INTERP = 5,
+    MINUS_INTERP = 6,
+    DIV_INTERP = 7,
+    POW_INTERP = 8,
+    MUL_INTERP = 9,
+    ROOT_INTERP = 10,
+    COMMA_INTERP = 11,
+    VARIABLE_INTERP = 12,
+    FUNCTION_INTERP = 13,
+    EQUAL_INTERP = 14,
+    MAIN_INTERP = 15,
+
 
 };
 
@@ -89,6 +96,7 @@ node_t
     struct node_t* left;
     struct node_t* right;
     node_data_t data;
+    size_t line;
     int type;
 };
 

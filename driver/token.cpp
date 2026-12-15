@@ -10,9 +10,15 @@
 #include "mmu_essentials.h"
 
 
-static const terminal_word list[ 100 ] = { { "gains", PLUS }, { "forfeits", MINUS },
-    { "-|==>", MORE }, { "<==|-", LESS }, { "magnified", MUL }, { "divided", DIV }, { "(", OPEN_BRACKET },
-    { ")", CLOS_BRACKET }, { nullptr, 0 } };
+static const terminal_word list[ 100 ] = { { "gains", PLUS_INTERP }, { "forfeits", MINUS_INTERP },
+    { "-|==>", MORE_INTERP }, { "<==|-", LESS_INTERP }, { "magnified", MUL_INTERP }, { "divided", DIV_INTERP },
+    { "(", OPEN_BRACKET_INTERP }, { "knight", VARIABLE_INTERP }, { "chapter", FUNCTION_INTERP },
+    { "with_honour", EQUAL_INTERP }, { "legend", MAIN_INTERP },
+    { ")", CLOS_BRACKET_INTERP }, { ",", COMMA_INTERP }, { "*", MUL_INTERP }, { "/", DIV_INTERP }, { nullptr, 0 } };
+
+
+static bool
+is_opera ( char cursor );
 
 
 static char*
@@ -23,19 +29,41 @@ read_opera ( char** cursor )
     int count = 0;
     char* res = nullptr;
 
-     while ( **cursor == ')' && **cursor == '(' || **cursor == '=' || **cursor == '>' || **cursor == '<' ||
-                **cursor == '-' || **cursor == '|' || **cursor == '/' )
-        {
-            count++;
-            ( *cursor )++;
-        }
-        res = ( char* ) calloc( count + 1, sizeof ( char ) );
-        checkp( res, "Error: can't allocate enough space" );
+    if ( **cursor == '(' || **cursor == ')' || **cursor == ',' )
+    {
+        ( *cursor )++;
+        return strndup( ( ( *cursor ) - 1 ), 1 );
+    }
 
-        memcpy( res, ( *cursor ) - count, count );
-        res[ count ] = '\0';
-        return res;
+     while ( **cursor == '=' || **cursor == '>' || **cursor == '<' ||
+             **cursor == '-' || **cursor == '|' || **cursor == '/' || **cursor == '*' || **cursor == '+' )
+    {
+        count++;
+        ( *cursor )++;
+    }
+    res = ( char* ) calloc( count + 1, sizeof ( char ) );
+    checkp( res, "Error: can't allocate enough space" );
 
+    memcpy( res, ( *cursor ) - count, count );
+    res[ count ] = '\0';
+    return res;
+
+}
+
+static void
+handle_error ( char* cursor, const size_t line )
+{
+    assert( cursor );
+
+    printlg( "Error in %zu line. Incorrect word: <" );
+    while ( is_opera( *cursor ) ||
+           ( 'a' <= *cursor && *cursor <= 'z' ) ||
+           ( 'A' <= *cursor && *cursor <= 'Z' ) || *cursor == '_' )
+    {
+        printlg( "%c", *cursor );
+        cursor++;
+    }
+    printlg( ">\n\n" );
 }
 
 
@@ -48,7 +76,7 @@ read_word ( char** cursor )
     char* res = nullptr;
 
     while( ( 'a' <= **cursor && **cursor <= 'z' ) ||
-               ( 'A' <= **cursor && **cursor <= 'Z' ) || **cursor == '_' )
+           ( 'A' <= **cursor && **cursor <= 'Z' ) || **cursor == '_' )
     {
         ( *cursor )++;
         count++;
@@ -64,12 +92,13 @@ read_word ( char** cursor )
 
 
 static Errors_legend
-handle_word ( legend_man_t* man, char** cursor, node_t** curr )
+handle_word ( legend_man_t* man, char** cursor, node_t** curr, size_t line )
 {
     assert( man );
     assert( cursor );
     assert( *cursor );
     assert( curr );
+    assert( line );
 
     node_t* res = nullptr;
     char* name = nullptr;
@@ -88,17 +117,20 @@ handle_word ( legend_man_t* man, char** cursor, node_t** curr )
         res =  Newnode( man, VARIA_CODE, node_data_t{ .sent = name }, *curr, nullptr );
     checki( res, "Error: nullptr node allocation" );
 
+    res->line = line;
+
     if ( *curr )
         ( *curr )->right = res;
 
     *curr = res;
+
 
     return Success_leg;
 }
 
 
 static Errors_legend
-handle_num( legend_man_t* man, char** cursor, node_t** curr )
+handle_num( legend_man_t* man, char** cursor, node_t** curr, const size_t line )
 {
     assert( man );
     assert( cursor );
@@ -112,6 +144,8 @@ handle_num( legend_man_t* man, char** cursor, node_t** curr )
     *cursor = cursor_back;
 
     res = Newnode( man, KONST_CODE, node_data_t{ .konst = val }, *curr, nullptr );
+
+    res->line = line;
 
     if ( *curr )
         ( *curr )->right = res;
@@ -129,7 +163,7 @@ is_opera ( char cursor )
     if ( cursor == '-' || cursor == '+' || cursor == '|' ||
          cursor == '/' || cursor == '*' || cursor == '=' ||
          cursor == '>' || cursor == '<' || cursor == ')' ||
-         cursor == '(' )
+         cursor == '(' || cursor == ',' )
         return true;
 
     return false;
@@ -137,7 +171,7 @@ is_opera ( char cursor )
 
 
 static Errors_legend
-handle_opera ( legend_man_t* man, char** cursor, node_t** curr )
+handle_opera ( legend_man_t* man, char** cursor, node_t** curr, const size_t line )
 {
     assert( man );
     assert( cursor );
@@ -159,16 +193,18 @@ handle_opera ( legend_man_t* man, char** cursor, node_t** curr )
         i++;
     }
     if ( !res )
-        res = Newnode( man, SENT_CODE, node_data_t{ .sent = val }, *curr, nullptr );
+    {
+        handle_error( *cursor, line );
+        return Error_leg;
+    }
+    res->line = line;
 
     if ( *curr )
         ( *curr )->right = res;
 
     *curr = res;
-
     return Success_leg;
 }
-
 
 
 Errors_legend
@@ -178,7 +214,9 @@ tokenize ( legend_man_t* man, char* text )
     assert( text );
 
     char* cursor = text;
-    node_t* curr = nullptr;
+    int line = 0;
+    node_t* root = Newnode( man, OPERA_CODE, { .opera = ROOT_INTERP }, nullptr, nullptr );
+    man->code.top = root;
 
     while ( true )
     {
@@ -193,14 +231,15 @@ tokenize ( legend_man_t* man, char* text )
                 return Error_leg;
 
             case ' ': cursor++; break;
+            case '\n': cursor++; line++; break;
 
             default:
                 if ( isalpha( *cursor ) )
-                    handle_word( man, &cursor, &curr );
+                    checki( handle_word(  man, &cursor, &root, line ) != Error_leg, "Error: end of tokenization." );
                 else if ( isdigit( *cursor ) )
-                    handle_num( man, &cursor, &curr );
+                    checki( handle_num(   man, &cursor, &root, line ) != Error_leg, "Error: end of tokenization." );
                 else if ( is_opera( *cursor ) )
-                    handle_opera( man, &cursor, &curr );
+                    checki( handle_opera( man, &cursor, &root, line ) != Error_leg, "Error: end of tokenization." );
                 else
                 {
                     fprintf( stderr, "Error in %zd position", cursor - text );
