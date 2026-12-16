@@ -2,15 +2,11 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <math.h>
-#include <string.h>
 
 #include "dsl.h"
 #include "legend_config.h"
-#include "mmu_essentials.h"
 
-char* s = nullptr;
-
-
+// RENAME: get_expression, ...
 
 node_t*
 get_e ( legend_man_t* man, node_t** curr );
@@ -48,6 +44,10 @@ get_n ( legend_man_t* man, node_t** curr )
 node_t*
 get_p ( legend_man_t* man, node_t** curr )
 {
+    assert( man );
+    assert( curr );
+    assert( *curr );
+
     if ( ( *curr )->type == OPERA_CODE && ( *curr )->data.opera == OPEN_BRACKET_INTERP )//TODO add '(' definition
     {
         node_t* backup = *curr;
@@ -68,6 +68,10 @@ node_t*
 get_f ( legend_man_t* man, node_t** curr )
 {
     assert( man );
+    assert( curr );
+    assert( *curr );
+
+    assert( man );
     assert(  curr );
     assert( *curr );
 
@@ -79,6 +83,10 @@ get_f ( legend_man_t* man, node_t** curr )
 node_t*
 get_t ( legend_man_t* man, node_t** curr )
 {
+    assert( man );
+    assert( curr );
+    assert( *curr );
+
     node_t* val = get_p( man, curr );
 
     while ( ( *curr )->type == OPERA_CODE &&
@@ -99,6 +107,10 @@ get_t ( legend_man_t* man, node_t** curr )
 node_t*
 get_e ( legend_man_t* man, node_t** curr )
 {
+    assert( man );
+    assert( curr );
+    assert( *curr );
+
     node_t* val = get_t( man, curr );
 
     while ( ( *curr )->type == OPERA_CODE &&
@@ -120,9 +132,13 @@ get_e ( legend_man_t* man, node_t** curr )
 node_t*
 get_func ( legend_man_t* man, node_t** curr  )
 {
+    assert( man );
+    assert( curr );
+    assert( *curr );
+
     double val = 0;
 
-    if ( )
+    // if ( )
 
     return get_e( man, &man->code.top );
 }
@@ -131,10 +147,12 @@ get_func ( legend_man_t* man, node_t** curr  )
 Errors_legend
 range_code ( legend_man_t* man )
 {
+    assert( man );
 
     node_t* curr = man->code.top;
     man->code.top = get_func( man, &curr );
+    //TODO mb implement asm inline
 
-    free( s );
+
     return Success_leg;
 }

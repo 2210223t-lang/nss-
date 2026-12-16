@@ -3,16 +3,18 @@
 #include "legend_config.h"
 #include "mmu_essentials.h"
 
-#define __KON( val ) Newnode( man, KONST_CODE, { .konst = val }, nullptr, nullptr )
-#define __NEG( node_t ) Newnode( man, OPERA_CODE, { .opera = '*' }, __KON( -1 ), node_t )
-#define __VARIA( varia ) Newnode( man, VARIA_CODE, { .varia = varia }, nullptr, nullptr )
+const double E = 2.718281828459045;
 
-#define __ADD( left, right ) Newnode( man, OPERA_CODE, { .opera = '+' }, left, right )
-#define __MUL( left, right ) Newnode( man, OPERA_CODE, { .opera = '*' }, left, right )
-#define __SUB( left, right ) Newnode( man, OPERA_CODE, { .opera = '-' }, left, right )
-#define __DIV( left, right ) Newnode( man, OPERA_CODE, { .opera = '/' }, left, right )
-#define __POW( left, right ) Newnode( man, OPERA_CODE, { .opera = '^' }, left, right )
-#define __LN( right ) Newnode( man, OPERA_CODE, { .opera = 'l' }, __KON( E ),  right )
-#define __SIN( left ) Newnode( man, OPERA_CODE, { .opera = 's' },  left, nullptr )
-#define __COS( left ) Newnode( man, OPERA_CODE, { .opera = 'c' },  left, nullptr )
-#define __TAN( left ) Newnode( man, OPERA_CODE, { .opera = 't' },  left, nullptr )
+#define __KON( val ) Newnode( man, KONST_CODE, { .konst = ( val ) }, nullptr, nullptr )
+#define __NEG( operand ) __MUL( __KON( -1 ), ( operand ) )
+#define __VARIA( index ) Newnode( man, VARIA_CODE, { .varia = ( index ) }, nullptr, nullptr )
+
+#define __ADD( left, right ) Newnode( man, OPERA_CODE, { .opera = PLUS_INTERP  }, ( left ), ( right ) )
+#define __MUL( left, right ) Newnode( man, OPERA_CODE, { .opera = MUL_INTERP   }, ( left ), ( right ) )
+#define __SUB( left, right ) Newnode( man, OPERA_CODE, { .opera = MINUS_INTERP }, ( left ), ( right ) )
+#define __DIV( left, right ) Newnode( man, OPERA_CODE, { .opera = DIV_INTERP   }, ( left ), ( right ) )
+#define __POW( left, right ) Newnode( man, OPERA_CODE, { .opera = POW_INTERP   }, ( left ), ( right ) )
+#define __LN( right ) Newnode( man, OPERA_CODE, { .opera = LN_INTERP  }, __KON( E ), ( right ) )
+#define __SIN( left ) Newnode( man, OPERA_CODE, { .opera = SIN_INTERP }, ( left ), nullptr )
+#define __COS( left ) Newnode( man, OPERA_CODE, { .opera = COS_INTERP }, ( left ), nullptr )
+#define __TAN( left ) Newnode( man, OPERA_CODE, { .opera = TAN_INTERP }, ( left ), nullptr )

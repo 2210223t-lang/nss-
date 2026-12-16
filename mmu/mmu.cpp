@@ -73,7 +73,7 @@ find_space_node_t ( legend_man_t* man )
 }
 
 
-int
+Errors_legend
 destr_mmu ( legend_man_t* man )
 {
     assert( man );
