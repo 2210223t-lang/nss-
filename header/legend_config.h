@@ -10,6 +10,7 @@ data_types_e
     OPERA_CODE = 2,
     VARIA_CODE = 3,
     SENT_CODE  = 4,
+    FUNC_CODE  = 5,
 };
 
 // TODO: struct for tokens

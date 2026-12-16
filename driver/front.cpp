@@ -2,147 +2,88 @@
 #include <assert.h>
 #include <stdlib.h>
 #include <math.h>
+#include <utility>
 
 #include "dsl.h"
 #include "legend_config.h"
+#include "log.h"
 
 // RENAME: get_expression, ...
 
-node_t*
-get_e ( legend_man_t* man, node_t** curr );
+#define upd_free_elem do {\
+                            if ( !free->left )\
+                                free->right = Newnode( man, OPERA_CODE, { .opera = COMMA_INTERP }, nullptr, nullptr );\
+                            free = free->right;\
+                            free->left = res;\
+                        } while( 0 )\
 
 
-node_t*
-get_var ( legend_man_t* man, node_t** curr )
+static Errors_legend get_G   ( legend_man_t* man, node_t* curr );
+static node_t* get_Function  ( legend_man_t* man, node_t* curr );
+static node_t* get_Main      ( legend_man_t* man, node_t* curr );
+static node_t* get_Params    ( legend_man_t* man, node_t* curr );
+static node_t* get_Body      ( legend_man_t* man, node_t* curr );
+static node_t* get_Statement ( legend_man_t* man, node_t* curr );
+static node_t* get_For       ( legend_man_t* man, node_t* curr );
+static node_t* get_While     ( legend_man_t* man, node_t* curr );
+static node_t* get_If        ( legend_man_t* man, node_t* curr );
+
+
+static node_t*
+get_Function ( legend_man_t* man, node_t* curr )
 {
     assert( man );
     assert( curr );
+    assert( free );
 
-    node_t* backup = *curr;
-    *curr = ( *curr )->right;
+    node_t* name = curr->right;
+    node_t* res = name->right;
 
-    //TODO add variable list
-    return backup;
-}
-
-
-node_t*
-get_n ( legend_man_t* man, node_t** curr )
-{
-    assert( man );
-    assert( curr );
-
-    ( *curr )->type = KONST_CODE;
-
-    node_t* backup = *curr;
-    *curr = ( *curr )->right;
-
-    return backup;
-}
-
-
-node_t*
-get_p ( legend_man_t* man, node_t** curr )
-{
-    assert( man );
-    assert( curr );
-    assert( *curr );
-
-    if ( ( *curr )->type == OPERA_CODE && ( *curr )->data.opera == OPEN_BRACKET_INTERP )//TODO add '(' definition
+    if ( curr->type == OPERA_CODE && curr->data.opera == FUNCTION_INTERP &&
+         name->type == VARIA_CODE )
     {
-        node_t* backup = *curr;
-        node_t* val = get_e( man, curr );
-        backup->left = val;
-        assert( ( *curr )->type );
-        *curr = ( *curr )->right;
-        return backup;
+        name->type = FUNC_CODE;
+
+        return name;
     }
-    else if ( ( *curr )->type == VARIA_CODE )
-        return get_var( man, curr );
     else
-        return get_n( man, curr );
-}
-
-
-node_t*
-get_f ( legend_man_t* man, node_t** curr )
-{
-    assert( man );
-    assert( curr );
-    assert( *curr );
-
-    assert( man );
-    assert(  curr );
-    assert( *curr );
-
-
-
-}
-
-
-node_t*
-get_t ( legend_man_t* man, node_t** curr )
-{
-    assert( man );
-    assert( curr );
-    assert( *curr );
-
-    node_t* val = get_p( man, curr );
-
-    while ( ( *curr )->type == OPERA_CODE &&
-          ( ( *curr )->data.opera == MUL_INTERP || ( *curr )->data.opera == DIV_INTERP ) )
     {
-        node_t* backup = *curr;
-        *curr = ( *curr )->right;
-
-        if ( backup->data.opera == MUL_INTERP )
-            val = __MUL( val, get_p( man, curr ) );
-        else
-            val = __DIV( val, get_p( man, curr ) );
+        printlg( "Error: incorrect formula in %zu line.\n\n", curr->line );
+        abort();
     }
-    return val;
 }
 
 
-node_t*
-get_e ( legend_man_t* man, node_t** curr )
+static Errors_legend
+get_G ( legend_man_t* man )
 {
     assert( man );
-    assert( curr );
-    assert( *curr );
 
-    node_t* val = get_t( man, curr );
+    node_t* free = man->code.top;
+    node_t* res = free->right;
 
-    while ( ( *curr )->type == OPERA_CODE &&
-          ( ( *curr )->data.opera == PLUS_INTERP || ( *curr )->data.opera == MINUS_INTERP ) )
+    while ( res->type == OPERA_CODE &&
+            res->data.opera == FUNCTION_INTERP )
     {
-        node_t* backup = *curr;
-        *curr = ( *curr )->right;
-        node_t* val2 = get_e( man, curr );
+        res = get_Function( man, res );
 
-        if ( backup->data.opera == PLUS_INTERP )
-            val = __ADD( val, val2 );
-        else
-            val = __SUB( val, val2 );
+        upd_free_elem;
     }
-    return val;
+
+    if ( res->type == OPERA_CODE &&
+         res->data.opera == MAIN_INTERP )
+    {
+        res = get_Main( man, res );
+
+        upd_free_elem;
+    }
+    else
+    {
+        printlg( "Error: legend." );//TODO add better, mb legend-related logging
+        return Error_leg;
+    }
+    return Success_leg;
 }
-
-
-node_t*
-get_func ( legend_man_t* man, node_t** curr  )
-{
-    assert( man );
-    assert( curr );
-    assert( *curr );
-
-    double val = 0;
-
-    // if ( )
-
-    return get_e( man, &man->code.top );
-}
-
 
 Errors_legend
 range_code ( legend_man_t* man )
@@ -150,7 +91,7 @@ range_code ( legend_man_t* man )
     assert( man );
 
     node_t* curr = man->code.top;
-    man->code.top = get_func( man, &curr );
+    get_G( man, man->code.top );
     //TODO mb implement asm inline
 
 

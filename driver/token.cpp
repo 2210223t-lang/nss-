@@ -3,11 +3,16 @@
 #include <stdio.h>
 #include <string.h>
 #include <cctype>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 #include "legend_config.h"
 #include "log.h"
 #include "util.h"
 #include "mmu_essentials.h"
+
 
 // RENAME keywords
 static const terminal_word list[] =
@@ -115,8 +120,33 @@ static const terminal_word list[] =
     { nullptr, ROOT_INTERP }
 };
 
+
+
 static bool
 is_opera ( char cursor );
+
+
+static void
+skip_line ( char** cursor )
+{
+    assert( cursor );
+
+    while ( **cursor != '\n' && **cursor )
+        ( *cursor )++;
+
+    if ( **cursor )
+        ( *cursor )++;
+}
+
+
+static size_t
+Getsize( int fd )
+{
+    struct stat buf = {};
+    fstat( fd, &buf );
+
+    return buf.st_size;
+}
 
 
 static char*
@@ -147,6 +177,7 @@ read_opera ( char** cursor )
     return res;
 
 }
+
 
 static void
 handle_error ( char* cursor, const size_t line )
@@ -212,7 +243,10 @@ handle_word ( legend_man_t* man, char** cursor, node_t** curr, size_t line )
     {
         // TODO: macros like NUM_(n), VAR_(name), ...
         if ( !strcmp( list[ i ].label, name ) )
+        {
             res = Newnode( man, OPERA_CODE, (node_data_t){ .opera = list[ i ].code }, *curr, nullptr );
+            free( name );
+        }
         i++;
     }
     if ( !res )
@@ -224,9 +258,7 @@ handle_word ( legend_man_t* man, char** cursor, node_t** curr, size_t line )
     if ( *curr )
         ( *curr )->right = res;
 
-    free( name );
     *curr = res;
-
     return Success_leg;
 }
 
@@ -309,7 +341,7 @@ handle_opera ( legend_man_t* man, char** cursor, node_t** curr, const size_t lin
 }
 
 
-Errors_legend
+static Errors_legend
 tokenize ( legend_man_t* man, char* text )
 {
     assert( man );
@@ -319,7 +351,6 @@ tokenize ( legend_man_t* man, char* text )
     int line = 0;
     node_t* root = Newnode( man, OPERA_CODE, { .opera = ROOT_INTERP }, nullptr, nullptr );
     man->code.top = root;
-
 
     while ( true )
     {
@@ -333,13 +364,17 @@ tokenize ( legend_man_t* man, char* text )
                 printlg( "Failed tokenization: missing final symbol.\n\n" );
                 return Error_leg;
 
+            case '|'://Comments
+                skip_line( &cursor );
+                break;
+
             case ' ': cursor++; break;
             case '\t':cursor++; break;
             case '\n': cursor++; line++; break;
 
             //FIXME: perenesty proverky v funkcii
             default:
-                if ( isalpha( *cursor ) )
+                if ( isalpha( *cursor ) || *cursor == '_' )
                     checki( handle_word(  man, &cursor, &root, line ) != Error_leg, "Error: end of tokenization." );
                 else if ( isdigit( *cursor ) )
                     checki( handle_num(   man, &cursor, &root, line ) != Error_leg, "Error: end of tokenization." );
@@ -352,4 +387,149 @@ tokenize ( legend_man_t* man, char* text )
                 }
         }
     }
+}
+
+//================CAT functions===================
+/// Checks a sequence of tokens which can be a one operator
+#define MERGE_TOKENS(curr, result, ...)                     \
+    merge_tokens(                                           \
+        ( curr ),                                           \
+        ( opera_codes_e[] ){ __VA_ARGS__ },                 \
+        sizeof( ( opera_codes_e[] ){ __VA_ARGS__ } ) /      \
+        sizeof( opera_codes_e ),                            \
+        ( result ) )
+
+
+static bool
+merge_tokens ( node_t* curr,
+               const opera_codes_e* codes,
+               size_t count,
+               opera_codes_e result )
+{
+    assert( curr );
+    assert( codes );
+
+    node_t* next = curr->right;
+
+    for ( size_t i = 0; i < count; i++ )
+    {
+        if ( !next ||
+             next->type != OPERA_CODE ||
+             next->data.opera != codes[i] )
+        {
+            return false;
+        }
+
+        next = next->right;
+    }
+
+    while ( curr->right != next )
+    {
+        node_t* tmp = curr->right;
+
+        curr->right = tmp->right;
+
+        free( tmp );
+    }
+
+    curr->data.opera = result;
+
+    return true;
+}
+
+
+static Errors_legend
+cat_tokens ( legend_man_t* man )
+{
+    assert( man );
+
+    node_t* prev = man->code.top;
+    node_t* curr = man->code.top->right;
+
+    while ( curr->right )
+    {
+        if ( curr->type == OPERA_CODE )
+        {
+            switch ( curr->data.opera )
+            {
+                case OFFERS_INTERP:
+                    MERGE_TOKENS(curr, INC_INTERP,
+                                A_INTERP, INC_INTERP);
+                    break;
+
+                case COMMITS_INTERP:
+                    MERGE_TOKENS(curr, DEC_INTERP,
+                                A_INTERP, DEC_INTERP);
+                    break;
+
+                case RECEIVES_INTERP:
+                    MERGE_TOKENS(curr, ASSIGN_INTERP,
+                                THE_INTERP, ASSIGN_INTERP, OF_INTERP);
+                    break;
+
+                case INHERIT_INTERP:
+                    MERGE_TOKENS(curr, INHERIT_INTERP,
+                                THE_INTERP, HONOUR_INTERP, OF_INTERP);
+                    break;
+
+                case LET_INTERP:
+                    MERGE_TOKENS(curr, PRINT_INTERP,
+                                THE_INTERP, BARD_INTERP, PRINT_INTERP);
+                    break;
+
+                case RAISES_INTERP:
+                    MERGE_TOKENS(curr, RAISES_INTERP,
+                                HIS_INTERP, BANNER_INTERP);
+                    break;
+
+                case LOWERS_INTERP:
+                    MERGE_TOKENS(curr, LOWERS_INTERP,
+                                HIS_INTERP, BANNER_INTERP);
+                    break;
+
+                case OFFER_INTERP:
+                    MERGE_TOKENS(curr, RETURN_INTERP,
+                                RETURN_INTERP);
+                    break;
+
+                case THUS_INTERP:
+                    MERGE_TOKENS(curr, THUS_INTERP,
+                                PASSED_INTERP, THE_INTERP, YEARS_INTERP);
+                    break;
+
+                default:
+                    break;
+            }
+        }
+        prev = curr;
+        curr = curr->right;
+    }
+
+    return Success_leg;
+}
+//=====================================================
+
+
+
+Errors_legend
+handle_token ( legend_man_t* man, const char* filename )
+{
+    assert( man );
+
+    //==========Stream-related block===========
+    int fd = open( filename, O_RDONLY );
+    char* text = ( char* ) mmap( 0, Getsize( fd ), PROT_READ, MAP_PRIVATE, fd, 0 );
+    checki( text != MAP_FAILED, "Error: failed to mmap code-base." );
+    //=========================================
+    //===========Trivial tokenization final==========
+    checki( tokenize( man, text ) != Error_leg, 0 );
+
+    munmap( text, Getsize( fd ) );
+    close( fd );
+    //===============================================
+
+    //===========Extra loop for cat============
+    checki( cat_tokens( man ), "Error: tokenization failure." );
+
+    return Success_leg;
 }

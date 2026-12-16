@@ -1,4 +1,25 @@
-G ::=
+G          ::= Function* Main '$'
+
+Function   ::= Func_Init Body_Func
+
+Func_Init  ::= "chapter" NAME "(" Params? ")"
+
+Params     ::= NAME ("," NAME)*
+
+Body_Func  ::= "{" Statement* Ret_Val "}"
+
+Main       ::= "legend" Body_Main
+
+Body_Main  ::= "{" Statement* "}"
+
+Statement  ::= For
+             | While
+             | If
+             | Var_Init
+             | Assign
+             | Func_Call
+             | Print
+             | Input
 
 
 
