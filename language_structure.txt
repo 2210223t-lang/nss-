@@ -18,8 +18,8 @@ Statement  ::= For
              | Var_Init
              | Assign
              | Func_Call
-             | Print
-             | Input
+             | Print //TODO think about
+             | Input //TODO think about
 
 
 

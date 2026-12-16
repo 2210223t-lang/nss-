@@ -181,6 +181,13 @@ terminal_word
     opera_codes_e code;
 };
 
+struct
+variable_man_t
+{
+    char* label;
+    size_t code;
+};
+
 typedef
 union
 {
@@ -213,6 +220,8 @@ struct
     tree_t code;
     mmu_man_t mmu;
     names_man_t nam;
+    variable_man_t* variables;
+    size_t var_count;
 } legend_man_t;
 
 

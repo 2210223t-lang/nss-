@@ -13,3 +13,9 @@
                                 if ( sentence != 0 )\
                                     printlg( "%s %s:%d\n\n", sentence, __FILE__, __LINE__ );\
                                 return nullptr; } } while ( 0 )
+
+
+#define checka( condition, sentence ) do { if ( !( condition ) ) {\
+                                if ( sentence != 0 )\
+                                    printlg( "Error: %zu line.%s", res->line, sentence );\
+                                abort(); } } while ( 0 )
