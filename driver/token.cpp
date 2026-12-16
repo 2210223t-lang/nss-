@@ -127,6 +127,47 @@ static bool
 is_opera ( char cursor );
 
 
+static size_t
+add_varia ( legend_man_t* man, char* name )
+{
+    assert( man );
+    assert( name );
+
+    if ( man->var_count >= man->var_size )
+    {
+        man->var_size *= 2;
+        man->variables = ( variable_man_t* ) realloc( man->variables, sizeof( variable_man_t ) * man->var_size );
+        assert( man->variables );
+    }
+
+    man->variables[ man->var_count ].label = name;
+    return man->var_count++;
+}
+
+
+static size_t
+handle_varia ( legend_man_t* man, char* name )
+{
+    assert( man );
+    assert( name );
+
+    if ( man->var_count >= man->var_size )
+    {
+        man->var_size *= 2;
+        man->variables = ( variable_man_t* ) realloc( man->variables, sizeof( variable_man_t ) * man->var_size );
+        assert( man->variables );
+    }
+
+    for ( int i = 0; i < man->var_count; i++ )
+        if ( !strcmp( name, man->variables[ i ].label ) )
+        {
+            free( name );
+            return i;
+        }
+    return add_varia ( man, name );
+}
+
+
 static void
 skip_line ( char** cursor )
 {
@@ -251,7 +292,7 @@ handle_word ( legend_man_t* man, char** cursor, node_t** curr, size_t line )
         i++;
     }
     if ( !res )
-        res = Newnode( man, VARIA_CODE, (node_data_t){ .sent = name }, nullptr, nullptr );
+        res = Newnode( man, VARIA_CODE, (node_data_t){ .varia = handle_varia( man, name ) }, nullptr, nullptr );
     checki( res, "Error: nullptr node allocation" );
 
     res->line = line;
@@ -275,6 +316,8 @@ handle_num( legend_man_t* man, char** cursor, node_t** curr, const size_t line )
     char* cursor_back = nullptr;
     node_t* res = nullptr;
     double val = strtod( *cursor, &cursor_back );
+    if ( cursor_back > *cursor && cursor_back[-1] == '.' )
+        cursor_back--;
 
     *cursor = cursor_back;
 

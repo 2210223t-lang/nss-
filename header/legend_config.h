@@ -185,6 +185,7 @@ struct
 variable_man_t
 {
     char* label;
+    size_t last_init;
     size_t code;
 };
 
@@ -222,6 +223,8 @@ struct
     names_man_t nam;
     variable_man_t* variables;
     size_t var_count;
+    size_t var_size;
+    size_t func_id;
 } legend_man_t;
 
 
