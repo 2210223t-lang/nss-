@@ -129,9 +129,11 @@ enum opera_codes_e
     COS_INTERP           = 75,
     TAN_INTERP           = 76,
 
-    TOKEN_COUNT_INTERP   = 77
+    OPEN_BODY_INTERP     = 77,
+    TOKEN_COUNT_INTERP   = 78
 };
 // FIXME: codestyle
+
 enum
 Errors_legend
 {

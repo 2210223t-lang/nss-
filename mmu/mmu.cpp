@@ -18,7 +18,7 @@ extend_mmu ( mmu_man_t* mmu )
 
     mmu->capacity *= 2;
 
-    mmu->area = ( zone_t* ) realloc( mmu->area, mmu->capacity * sizeof ( zone_t* ) );
+    mmu->area = ( zone_t* ) realloc( mmu->area, mmu->capacity * sizeof ( zone_t ) );
 
     checki( mmu->area, "Error: failed to extend mmu." );
     return Success_leg;

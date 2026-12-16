@@ -52,6 +52,7 @@ static const terminal_word list[] =
     { "legend",      MAIN_INTERP     },
     { "epilogue",    END_MAIN_INTERP },
     { "chapter",     FUNCTION_INTERP },
+    { "Begins",     OPEN_BODY_INTERP },
     { "Thus",        THUS_INTERP     },
     { "ends",        ENDS_INTERP     },
     { "Offer",       OFFER_INTERP    },
@@ -244,13 +245,13 @@ handle_word ( legend_man_t* man, char** cursor, node_t** curr, size_t line )
         // TODO: macros like NUM_(n), VAR_(name), ...
         if ( !strcmp( list[ i ].label, name ) )
         {
-            res = Newnode( man, OPERA_CODE, (node_data_t){ .opera = list[ i ].code }, *curr, nullptr );
+            res = Newnode( man, OPERA_CODE, (node_data_t){ .opera = list[ i ].code }, nullptr, nullptr );
             free( name );
         }
         i++;
     }
     if ( !res )
-        res = Newnode( man, VARIA_CODE, (node_data_t){ .sent = name }, *curr, nullptr );
+        res = Newnode( man, VARIA_CODE, (node_data_t){ .sent = name }, nullptr, nullptr );
     checki( res, "Error: nullptr node allocation" );
 
     res->line = line;
@@ -277,7 +278,7 @@ handle_num( legend_man_t* man, char** cursor, node_t** curr, const size_t line )
 
     *cursor = cursor_back;
 
-    res = Newnode( man, KONST_CODE, node_data_t{ .konst = val }, *curr, nullptr );
+    res = Newnode( man, KONST_CODE, node_data_t{ .konst = val }, nullptr, nullptr );
 
     res->line = line;
 
@@ -322,7 +323,7 @@ handle_opera ( legend_man_t* man, char** cursor, node_t** curr, const size_t lin
     while ( list[ i ].label && !res )
     {
         if ( !strcmp( list[ i ].label, val ) )
-            res = Newnode( man, OPERA_CODE, node_data_t{ .opera = list[ i ].code }, *curr, nullptr );
+            res = Newnode( man, OPERA_CODE, node_data_t{ .opera = list[ i ].code }, nullptr, nullptr );
         i++;
     }
     if ( !res )
@@ -366,6 +367,7 @@ tokenize ( legend_man_t* man, char* text )
 
             case '|'://Comments
                 skip_line( &cursor );
+                line++;
                 break;
 
             case ' ': cursor++; break;
@@ -428,12 +430,9 @@ merge_tokens ( node_t* curr,
         node_t* tmp = curr->right;
 
         curr->right = tmp->right;
-
-        free( tmp );
     }
 
     curr->data.opera = result;
-
     return true;
 }
 
@@ -446,7 +445,7 @@ cat_tokens ( legend_man_t* man )
     node_t* prev = man->code.top;
     node_t* curr = man->code.top->right;
 
-    while ( curr->right )
+    while ( curr )
     {
         if ( curr->type == OPERA_CODE )
         {
@@ -529,7 +528,7 @@ handle_token ( legend_man_t* man, const char* filename )
     //===============================================
 
     //===========Extra loop for cat============
-    checki( cat_tokens( man ), "Error: tokenization failure." );
+    checki( cat_tokens( man ) == Success_leg, "Error: tokenization failure." );
 
     return Success_leg;
 }

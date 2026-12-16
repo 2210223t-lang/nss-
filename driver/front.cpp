@@ -11,14 +11,16 @@
 // RENAME: get_expression, ...
 
 #define upd_free_elem do {\
-                            if ( !free->left )\
+                            if ( free->left )\
+                            {\
                                 free->right = Newnode( man, OPERA_CODE, { .opera = COMMA_INTERP }, nullptr, nullptr );\
-                            free = free->right;\
+                                free = free->right;\
+                            }\
                             free->left = res;\
                         } while( 0 )\
 
 
-static Errors_legend get_G   ( legend_man_t* man, node_t* curr );
+static Errors_legend get_G   ( legend_man_t* man );
 static node_t* get_Function  ( legend_man_t* man, node_t* curr );
 static node_t* get_Main      ( legend_man_t* man, node_t* curr );
 static node_t* get_Params    ( legend_man_t* man, node_t* curr );
@@ -29,22 +31,61 @@ static node_t* get_While     ( legend_man_t* man, node_t* curr );
 static node_t* get_If        ( legend_man_t* man, node_t* curr );
 
 
+
+static node_t*
+get_Main ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    node_t* res = curr->right;
+    node_t* free = curr;
+
+    if ( res && res->type == OPERA_CODE && res->data.opera == OPEN_BODY_INTERP )
+    {
+        upd_free_elem;
+        res = get_Body( man, res );
+        return res;
+    }
+    else
+    {
+        printlg( "Error in %zu line: missing main func.\n\n", curr->line );
+        abort();
+    }
+
+    return res;
+}
+
+
 static node_t*
 get_Function ( legend_man_t* man, node_t* curr )
 {
     assert( man );
     assert( curr );
-    assert( free );
 
-    node_t* name = curr->right;
-    node_t* res = name->right;
+    node_t* res = curr->right;
+    node_t* free = curr;
 
-    if ( curr->type == OPERA_CODE && curr->data.opera == FUNCTION_INTERP &&
-         name->type == VARIA_CODE )
+    if ( curr->type == VARIA_CODE )
     {
-        name->type = FUNC_CODE;
+        curr->type = FUNC_CODE;
 
-        return name;
+        if ( res->type == OPERA_CODE && res->data.opera == OPEN_BRACKET_INTERP )
+        {
+            upd_free_elem;
+            res = get_Params( man, res );
+        }
+        if ( res->type == OPERA_CODE && res->data.opera == OPEN_BODY_INTERP )
+        {
+            upd_free_elem;
+            res = get_Body( man, res );
+        }
+        else
+        {
+            printlg( "Error: missing body function in %zu line.\n\n", res->line );
+            abort();
+        }
+        return res;
     }
     else
     {
@@ -65,17 +106,18 @@ get_G ( legend_man_t* man )
     while ( res->type == OPERA_CODE &&
             res->data.opera == FUNCTION_INTERP )
     {
-        res = get_Function( man, res );
-
+        res = res->right;
         upd_free_elem;
+
+        res = get_Function( man, res );
     }
 
     if ( res->type == OPERA_CODE &&
          res->data.opera == MAIN_INTERP )
     {
-        res = get_Main( man, res );
-
         upd_free_elem;
+
+        res = get_Main( man, res );
     }
     else
     {
@@ -91,7 +133,7 @@ range_code ( legend_man_t* man )
     assert( man );
 
     node_t* curr = man->code.top;
-    get_G( man, man->code.top );
+    get_G( man );
     //TODO mb implement asm inline
 
 
