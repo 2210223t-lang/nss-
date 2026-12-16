@@ -1,3 +1,4 @@
+#include <cstddef>
 #include <stdio.h>
 #include <assert.h>
 #include <stdlib.h>
@@ -25,21 +26,67 @@ static Errors_legend get_G   ( legend_man_t* man );
 static node_t* get_Function  ( legend_man_t* man, node_t* curr );
 static node_t* get_Main      ( legend_man_t* man, node_t* curr );
 static node_t* get_Params    ( legend_man_t* man, node_t* curr );
-static node_t* get_Body      ( legend_man_t* man, node_t* curr );
 static node_t* get_Statement ( legend_man_t* man, node_t* curr );
 static node_t* get_For       ( legend_man_t* man, node_t* curr );
 static node_t* get_While     ( legend_man_t* man, node_t* curr );
 static node_t* get_If        ( legend_man_t* man, node_t* curr );
 static node_t* get_Var       ( legend_man_t* man, node_t* curr );
 static node_t* cal_Function  ( legend_man_t* man, node_t* curr );
-static node_t* get_Formula   ( legend_man_t* man, node_t* curr );
+static node_t* get_Condition ( legend_man_t* man, node_t* curr );
+static node_t* get_Body      ( legend_man_t* man, node_t* curr, node_t** end );
+static node_t* get_Formula   ( legend_man_t* man, node_t* curr, node_t** end );
 
 
 
 static node_t*
-get_While ( )
+get_Condition ( legend_man_t* man, node_t* curr )
 {
+    assert( man );
+    assert( curr );
+
+    node_t* res = curr->right;
+    node_t* temp = nullptr;
+    node_t* free = curr;
+
+    checka( ( res->type == OPERA_CODE && res->data.opera == OPEN_BRACKET_INTERP ), "Missing opening bracket.\n\n" );
+    //========Left part=========
+    res = res->right;
+    temp = get_Formula( man, res, &res );
+    //==========Operator========
+    free->left = res;
+    checka( res->type == OPERA_CODE && ( res->data.opera == MORE_INTERP ||
+            res->data.opera == LESS_INTERP || res->data.opera == EQUAL_INTERP ), "Incorrect while-formula.\n\n" );
+    //========Right part=========
+    free->left->left = temp;
+    res = res->right;
+    free->left->right = get_Formula( man, res, &res );
+
+    checka( ( res->type == OPERA_CODE && res->data.opera == CLOS_BRACKET_INTERP ), "Missing closing bracket.\n\n" );
+
+    return res->right;
 }
+
+
+static node_t*
+get_Condition_loop ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    node_t* free = curr;
+    node_t* res = curr->right;
+    node_t* temp = nullptr;
+
+    //=============Condition===============
+    res = get_Condition( man, curr );
+
+    //===============Body==================
+
+    free->right = get_Body( man, res, &res );
+
+    return res;
+}
+
 
 static node_t*
 get_For ( legend_man_t* man, node_t* curr )
@@ -50,23 +97,19 @@ get_For ( legend_man_t* man, node_t* curr )
     node_t* res = curr->right;
     node_t* free = curr;
 
-    checka( ( res->type != OPERA_CODE && res->data.opera != OPEN_BRACKET_INTERP ), "Missing opening bracket.\n\n" );
-
-    res = res->left;
-    free->left = get_Formula( man, res );
-
-    checka( ( res->type != OPERA_CODE && res->data.opera != CLOS_BRACKET_INTERP ), "Missing closing bracket.\n\n" );
+    //=============Argument===========
+    checka( ( res->type == OPERA_CODE && res->data.opera == OPEN_BRACKET_INTERP ), "Missing opening bracket.\n\n" );
 
     res = res->right;
+    free->left = get_Formula( man, res, &res );
 
-    checka( ( res->type != OPERA_CODE && res->data.opera !=OPEN_BODY_INTERP ), "Missing opening bracket.\n\n" );
+    checka( ( res->type == OPERA_CODE && res->data.opera == CLOS_BRACKET_INTERP ), "Missing closing bracket.\n\n" );
 
     res = res->right;
-    free->right = res;
-    res = get_Body( man, res );
+    //===============Body===========
 
-    checka( ( res->type != OPERA_CODE && res->data.opera !=THUS_INTERP ), "Missing closing bracket.\n\n" );
-    return res->right;
+    free->right = get_Body( man, res, &res );
+    return res;
 }
 
 
@@ -90,10 +133,10 @@ get_Statement ( legend_man_t* man, node_t* curr )
         case OPERA_CODE:
             switch( curr->data.opera )
             {
-                case IF_INTERP:       res = get_If   ( man, curr ); break;
-                case WHILE_INTERP:    res = get_While( man, curr ); break;
-                case FOR_INTERP:      res = get_For( man, curr );   break;
-                case VARIABLE_INTERP: res = get_Var( man, curr );   break;
+                case IF_INTERP:       res = get_Condition_loop( man, curr ); break;
+                case WHILE_INTERP:    res = get_Condition_loop( man, curr ); break;
+                case FOR_INTERP:      res = get_For( man, curr );            break;
+                case VARIABLE_INTERP: res = get_Var( man, curr );            break;
                 default:
                     printlg( "Error: %zu line. Incorrect formula.\n\n", curr->line );
                     abort();
@@ -108,26 +151,38 @@ get_Statement ( legend_man_t* man, node_t* curr )
 
 
 static node_t*
-get_Body ( legend_man_t* man, node_t* curr )
+get_Body ( legend_man_t* man, node_t* curr, node_t** end )
 {
     assert( man );
     assert( curr );
+    assert( end );
 
-    node_t* res = curr->right;
-    node_t* free = curr;
+    node_t* res = curr;
+    node_t* body = nullptr;
+    node_t** free = &body;
 
-    while ( res->type != OPERA_CODE || res->data.opera != THUS_INTERP )
+    checka( res->type == OPERA_CODE && res->data.opera == OPEN_BODY_INTERP,
+            "Expected opening bracket.\n\n" );
+
+    res = res->right;
+
+    while ( res && ( res->type != OPERA_CODE || res->data.opera != THUS_INTERP ) )
     {
-        upd_free_elem;
+        *free = Newnode( man, OPERA_CODE, { .opera = COMMA_INTERP }, res, nullptr );
+        checka( *free, "Failed to allocate body node.\n\n" );
+        free = &( *free )->right;
+
         res = get_Statement( man, res );
     }
 
-    if ( res->type != OPERA_CODE || res->data.opera != THUS_INTERP )
+    if ( !res )
     {
-        printlg( "Error: %zu line. Missing closing func body.\n\n", res->line );
-        abort();
+        res = curr;
+        checka( false, "Missing closing body bracket.\n\n" );
     }
-    return res->right;
+
+    *end = res->right;
+    return body;
 }
 
 
@@ -137,20 +192,24 @@ get_Params ( legend_man_t* man, node_t* curr )
     assert( man );
     assert( curr );
 
-    node_t* res = curr->right;
+    node_t* res = curr;
     node_t* free = curr;
 
-    do {
-        free->right = res;
-        res = res->right;
-        free = free->right;
+    checka( curr->type == OPERA_CODE && curr->data.opera == OPEN_BRACKET_INTERP, "Expected opening bracket.\n\n" );
 
-        free->left = res;
+    if ( curr->right && curr->right->type == OPERA_CODE && curr->right->data.opera == CLOS_BRACKET_INTERP )
+        return curr->right->right;
+
+    do {
+        res = res->right;
+        upd_free_elem;
+
         if ( res->type != VARIA_CODE )
         {
             printlg( "Error: %zu line: missing expected variable.\n\n", res->line );
             abort();
         }
+        res = res->right;
     } while ( res->type == OPERA_CODE && res->data.opera == COMMA_INTERP );
 
     if ( res->type != OPERA_CODE || res->data.opera != CLOS_BRACKET_INTERP )
@@ -171,18 +230,8 @@ get_Main ( legend_man_t* man, node_t* curr )
     node_t* res = curr->right;
     node_t* free = curr;
 
-    if ( res && res->type == OPERA_CODE && res->data.opera == OPEN_BODY_INTERP )
-    {
-        upd_free_elem;
-        res = get_Body( man, res );
-        return res;
-    }
-    else
-    {
-        printlg( "Error in %zu line: missing main func.\n\n", curr->line );
-        abort();
-    }
-
+    free->left = get_Body( man, res, &res );
+    free->right = nullptr;
     return res;
 }
 
@@ -195,6 +244,7 @@ get_Function ( legend_man_t* man, node_t* curr )
 
     node_t* res = curr->right;
     node_t* free = curr;
+    node_t* temp = nullptr;
 
     if ( curr->type == VARIA_CODE )
     {
@@ -207,8 +257,10 @@ get_Function ( legend_man_t* man, node_t* curr )
         }
         if ( res->type == OPERA_CODE && res->data.opera == OPEN_BODY_INTERP )
         {
+            res = get_Body( man, res, &temp );
             upd_free_elem;
-            res = get_Body( man, res );
+            free->right = nullptr;
+            res = temp;
         }
         else
         {
@@ -232,6 +284,7 @@ get_G ( legend_man_t* man )
 
     node_t* free = man->code.top;
     node_t* res = free->right;
+    free->right = nullptr;
 
     while ( res->type == OPERA_CODE &&
             res->data.opera == FUNCTION_INTERP )
@@ -262,7 +315,7 @@ range_code ( legend_man_t* man )
     assert( man );
 
     node_t* curr = man->code.top;
-    get_G( man );
+    return get_G( man );
     //TODO mb implement asm inline
 
 

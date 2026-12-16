@@ -16,6 +16,6 @@
 
 
 #define checka( condition, sentence ) do { if ( !( condition ) ) {\
-                                if ( sentence != 0 )\
+                                if ( sentence != 0 && res )\
                                     printlg( "Error: %zu line.%s", res->line, sentence );\
                                 abort(); } } while ( 0 )
