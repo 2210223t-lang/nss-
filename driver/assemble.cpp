@@ -25,6 +25,39 @@ static int variable_count = 0;
 static size_t count = 1;
 
 
+static bool
+asm_call_handle ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    fprintf( man->asm_file, "#Call_of_func_<%s>\n"
+                                "PUSH RBP\n"
+                                "PUSH RBX\n",
+                 man->variables[ curr->data.varia ].label );
+
+    node_t* arg = curr->right;
+    while ( arg && arg->left )
+    {
+        if ( !asm_Formula( man, arg->left ) )
+            return false;
+        arg = arg->right;
+        if ( !arg || arg->type != OPERA_CODE ||
+            arg->data.opera != COMMA_INTERP )
+            break;
+    }
+
+    fprintf( man->asm_file, "CALL :%s\n\n"
+                            "POP RBX\n"
+                            "POP RBP\n"
+                            "PUSH RAX\n"
+                            "#==============\n\n",
+             man->variables[ curr->data.varia ].label );
+
+    return true;
+}
+
+
 
 static bool
 asm_Formula ( legend_man_t* man, node_t* curr )
@@ -47,19 +80,8 @@ asm_Formula ( legend_man_t* man, node_t* curr )
             break;
 
         case CALL_CODE:
-            fprintf( man->asm_file, "#Call_of_func_<%s>\n"
-                                    "PUSH RBP\n"
-                                    "PUSH RBX\n",
-                     man->variables[ curr->data.varia ].label );
-
-                     asm_Formula( man, curr->left );
-
-            fprintf( man->asm_file, "CALL :%s\n\n"
-                                    "POP RBX\n"
-                                    "POP RBP\n"
-                                    "PUSH RAX\n"
-                                    "#==============\n\n",
-                     man->variables[ curr->data.varia ].label );
+            if ( !asm_call_handle( man, curr ) )
+                return false;
             break;
         case OPERA_CODE:
             asm_Formula( man, curr->left );
@@ -93,24 +115,19 @@ determine_var_code ( legend_man_t* man, node_t* curr )
     assert( curr );
     assert( man );
 
-    if ( curr->type == OPERA_CODE )
-    {
-        if ( curr->right )
-            determine_var_code( man, curr->right );
-        if ( curr->left )
-            determine_var_code( man, curr->left );
-    }
-    else
-    {
-        local_list_variable[ curr->data.varia ] = ++variable_count;
-        fprintf( man->asm_file, "#Variable_<%s>\n"
-                                "POP [ RBP + %d ]\n"
-                                "PUSH RBX\n"
-                                "PUSH 1\n"
-                                "ADD\n"
-                                "POP RBX\n",
-                 man->variables[ curr->data.varia ].label, variable_count );
-    }
+    node_t* param = curr->left;
+    if ( !param )
+        return;
+
+    int slot = ++variable_count;
+    local_list_variable[ param->data.varia ] = slot;
+
+    node_t* next = curr->right;
+    if ( next && next->type == OPERA_CODE &&
+         next->data.opera == COMMA_INTERP )
+        determine_var_code( man, next );
+
+    fprintf( man->asm_file, "POP [ RBP + %d ]\n", slot - 1 );
 }
 
 
