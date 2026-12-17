@@ -181,7 +181,7 @@ get_Params_call ( legend_man_t* man, node_t* curr )
 
     if ( !res || res->type != OPERA_CODE || res->data.opera != CLOS_BRACKET_INTERP )
     {
-        printlg( "Error: %zu line, missing closing bracket.\n\n", res->line );
+        printlg( "Error: %zu line, missing closing bracket.\n\n", res ? res->line : curr->line );
         abort();
     }
     return res->right;
@@ -196,7 +196,7 @@ cal_Function ( legend_man_t* man, node_t* curr )
 
     node_t* res = curr;
 
-    res = get_Params_call( man, res );
+    res = get_Params_call( man, res->right );
     return res->right;
 }
 
