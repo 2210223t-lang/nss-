@@ -163,13 +163,16 @@ get_Stream ( legend_man_t* man, node_t* curr )
     assert( man );
     assert( curr );
 
-    node_t* res = nullptr;
+    node_t* res = curr->right;
+    checka ( res, "Error: statement ended way too early.\n" );
+    res = res ->right;
 
     curr->left = curr->right;
     curr->right = nullptr;
     curr->left->right = nullptr;
 
     checka ( curr->left->type == VARIA_CODE, "Expected variable" );
+
     checka( res && res->type == OPERA_CODE && res->data.opera == END_STATEMENT_INTERP,
             "Expected end of the statement.\n\n" );
 

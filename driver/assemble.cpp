@@ -33,9 +33,15 @@ asm_Print ( legend_man_t* man, node_t* curr )
     assert( man );
     assert( curr );
 
-    fprintf( man->asm_file, "PUSH [ RBP + %llu ]\n"
+    node_t* arg = curr->left;
+
+    fprintf( man->asm_file, "PUSH [ RBP + %d ]\n"
                             "OUT\n"
-                            "POP\n", curr->data.varia );
+                            "POP\n", local_list_variable[ arg->data.varia ] - 1 );
+
+    // printf( "Name: <%s>\n"
+    //         "Value: %lld\n"
+    //         "Offset: %d\n\n", man->variables[ curr->data.varia] )
     return true;
 }
 
@@ -46,8 +52,10 @@ asm_Input ( legend_man_t* man, node_t* curr )
     assert( man );
     assert( curr );
 
+    node_t* arg = curr->left;
+
     fprintf( man->asm_file, "IN\n"
-                            "POP [ RBP + %llu ]\n", curr->data.varia );
+                            "POP [ RBP + %d ]\n", local_list_variable[ arg->data.varia ] - 1 );
     return true;
 }
 
@@ -129,7 +137,9 @@ asm_Formula ( legend_man_t* man, node_t* curr )
                     fprintf( man->asm_file, "SUB\n" );
                     break;
 
-                default: abort();
+                default:
+                    printlg( "Error: unknown formula in line %zu.\n", curr->line );
+                    abort();
             }
     }
     return true;
@@ -216,7 +226,7 @@ asm_For ( legend_man_t* man, node_t* curr )
 
     fprintf( man->asm_file, "JMP :%zu\n"
                             ":%zu\n"
-                            "============\n\n", back, ext );
+                            "#============\n\n", back, ext );
 
     return result;
 }
@@ -261,7 +271,7 @@ asm_While ( legend_man_t* man, node_t* curr )
     result *= assemble_node( man, curr->right );
     fprintf( man->asm_file, "JMP :%zu"
                             ":%zu\n", back, temp );
-    fprintf( man->asm_file, "==============\n\n" );
+    fprintf( man->asm_file, "#==============\n\n" );
     return result;
 }
 
@@ -299,7 +309,7 @@ asm_If ( legend_man_t* man, node_t* curr )
     result *= assemble_node( man, curr->right );
 
     fprintf( man->asm_file, ":%zu\n", count++ );
-    fprintf( man->asm_file, "==============\n\n" );
+    fprintf( man->asm_file, "#==============\n\n" );
     return result;
 }
 

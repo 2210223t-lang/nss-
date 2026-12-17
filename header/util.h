@@ -18,4 +18,6 @@
 #define checka( condition, sentence ) do { if ( !( condition ) ) {\
                                 if ( sentence != 0 && res )\
                                     printlg( "Error: %zu line.%s", res->line, sentence );\
+                                else \
+                                    fprintf( stderr, "Error appeared in %s:%d\n", __FILE__, __LINE__ );\
                                 abort(); } } while ( 0 )
