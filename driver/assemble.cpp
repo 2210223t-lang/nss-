@@ -21,8 +21,56 @@ static int local_list_variable[ 100 ] = {};
 static size_t count = 1;
 
 
-//================Function frame functions===================
 
+static bool
+asm_Formula ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    switch ( curr->type )
+    {
+        case KONST_CODE:
+            fprintf( man->asm_file, "PUSH %lf\n", curr->data.konst );
+            break;
+
+        case VARIA_CODE:
+            fprintf( man->asm_file, "#---<%s>---\n"
+                                    "PUSH [ RBP + %d ]\n",
+                     man->variables[ curr->data.varia ].label, local_list_variable[ curr->data.varia ] - 1 );
+            break;
+
+        case OPERA_CODE:
+            asm_Formula( man, curr->left );
+            asm_Formula( man, curr->right );
+            switch ( curr->data.opera )
+            {
+                case MUL_INTERP:
+                    fprintf( man->asm_file, "MUL\n" );
+                    break;
+                case DIV_INTERP:
+                    fprintf( man->asm_file, "DIV\n" );
+                    break;
+                case PLUS_INTERP:
+                    fprintf( man->asm_file, "ADD\n" );
+                    break;
+                case MINUS_INTERP:
+                    fprintf( man->asm_file, "SUB\n" );
+                    break;
+
+
+
+            }
+
+
+    }
+
+
+    return true;
+}
+
+
+//================Function frame functions===================
 static void
 determine_var_code ( legend_man_t* man, node_t* curr, size_t* count )
 {
@@ -44,7 +92,7 @@ determine_var_code ( legend_man_t* man, node_t* curr, size_t* count )
                  man->variables[ curr->data.varia ].label, *count - 1 );
     }
 }
-//
+
 
 static bool
 asm_Function ( legend_man_t* man, node_t* curr )
@@ -56,9 +104,14 @@ asm_Function ( legend_man_t* man, node_t* curr )
 
     determine_var_code( man, curr->left, &count );
 
+    fprintf( man->asm_file, "#Init_of_func_<%s>\n"
+                            ":%s\n", man->variables[ curr->data.varia ].label,
+                                     man->variables[ curr->data.varia ].label );
 
+    assemble_node( man, curr->right );
 
-
+    fprintf( man->asm_file, "RET\n"
+                            "#End_of_<%s>\n\n", man->variables[ curr->data.varia ].label );
 }
 //=================================
 
