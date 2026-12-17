@@ -182,6 +182,7 @@ release_tree_storage ( legend_man_t* man )
 Errors_legend
 read ( legend_man_t* man, const char* filename )
 {
+    int c = 0;
     if ( !man || !filename )
         return Error_leg;
 
@@ -192,9 +193,16 @@ read ( legend_man_t* man, const char* filename )
     // Stage the tree so a failed read leaves the existing AST intact.
     legend_man_t loaded = {};
     bool valid = init_mmu( &loaded ) == Success_leg && loaded.variables &&
-                 read_elem( &loaded, in, &loaded.code.top ) &&
-                 fgetc( in ) == EOF && !ferror( in );
+                 read_elem( &loaded, in, &loaded.code.top );
 
+    if ( valid )
+    {
+        do {
+            c = fgetc( in );
+        } while ( c == ' ' || c == '\n' );
+
+        valid = c == EOF && !ferror( in );
+    }
     if ( fclose( in ) != 0 )
         valid = false;
     if ( !valid )

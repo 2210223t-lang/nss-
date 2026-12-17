@@ -1,12 +1,69 @@
-legend
+chapter Yvain within Palamides beyond
 Begins
-    Behold arthur receives the blessing of 0.
+    Behold Gareth receives the blessing of Palamides gains 1.
 
-    Throughout within 3 beyond
-    Begins
-        arthur receives the blessing of arthur gains 1.
+    Throughout within 24 beyond Begins
+        Gareth receives the blessing of within Gareth gains Palamides divided Gareth beyond divided 2.
     Thus passed the years
 
-    sing arthur.
+    Offer tribute Gareth.
+Thus passed the years
+
+legend
+Begins
+    Behold Gawain receives the blessing of 0.  |A
+    Behold Lancelot receives the blessing of 0.|B
+    Behold Galahad receives the blessing of 0. |C
+    heed Gawain.
+    heed Lancelot.
+    heed Galahad.
+
+    Behold Bedivere receives the blessing of 0. |Count
+    Behold Percival receives the blessing of 0. |1st
+    Behold Tristan receives the blessing of 0.  |2nd
+
+    Should within Gawain equals 0 beyond
+    Begins
+        Should within Lancelot magnified Lancelot -|==> 0 beyond
+        Begins
+            Bedivere receives the blessing of 1.
+            Percival receives the blessing of within 0 forfeits Galahad beyond divided Lancelot.
+        Thus passed the years
+
+        Should within Lancelot equals 0 beyond
+        Begins
+            Should within Galahad equals 0 beyond
+            Begins
+                Bedivere receives the blessing of 0 forfeits 1.
+            Thus passed the years
+        Thus passed the years
+    Thus passed the years
+
+    Should within Gawain magnified Gawain -|==> 0 beyond
+    Begins
+        Behold disc receives the blessing of Lancelot magnified Lancelot forfeits 4 magnified Gawain magnified Galahad.
+        Behold denom receives the blessing of 2 magnified Gawain.
+
+        Should within disc equals 0 beyond
+        Begins
+            Bedivere receives the blessing of 1.
+            Percival receives the blessing of within 0 forfeits Lancelot beyond divided denom.
+        Thus passed the years
+
+        Should within disc -|==> 0 beyond Begins
+            Behold guess receives the blessing of Yvain within disc beyond.
+            Bedivere receives the blessing of 2.
+            Percival receives the blessing of within 0 forfeits Lancelot forfeits guess beyond divided denom.
+            Tristan receives the blessing of within 0 forfeits Lancelot gains guess beyond divided denom.
+        Thus passed the years
+    Thus passed the years
+
+    Let the bard sing Bedivere.
+    Should within Bedivere -|==> 0 beyond Begins
+        Let the bard sing Percival.
+    Thus passed the years
+    Should within Bedivere equals 2 beyond Begins
+        Let the bard sing Tristan.
+    Thus passed the years
 Thus passed the years
 $

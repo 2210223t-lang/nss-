@@ -1,0 +1,3 @@
+[submodule "Assembler"]
+	path = Assembler
+	url = https://github.com/2210223t-lang/Assembler

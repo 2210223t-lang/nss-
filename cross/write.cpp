@@ -49,13 +49,13 @@ write ( legend_man_t* man )
 {
     assert( man );
 
-    FILE* out = fopen( "cross.txt", "wb" );
+    FILE* out = fopen( "code/cross.txt", "w" );
     if ( !out )
         return Error_leg;
 
     write_elem( man, out, man->code.top );
-    int failed = ferror( out );
+
     if ( fclose( out ) != 0 )
         return Error_leg;
-    return failed ? Error_leg : Success_leg;
+    return Success_leg;
 }

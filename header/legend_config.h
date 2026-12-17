@@ -18,8 +18,8 @@ data_types_e
 // TODO: struct for tokens
 enum opera_codes_e
 {
-    UNKNOWN_INTERP       = 0,
-    ROOT_INTERP = -1,
+    ROOT_INTERP          = 0,
+    UNKNOWN_INTERP       = -1,
 
     // Arithmetic operators
     PLUS_INTERP          = 1,

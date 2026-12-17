@@ -421,7 +421,7 @@ get_Body ( legend_man_t* man, node_t* curr, node_t** end )
         node_t* ret = res;
         ret->left = get_Formula( man, res->right, &res );
         ret->right = nullptr;
-        checka ( res->type == OPERA_CODE && res->data.opera == END_STATEMENT_INTERP,
+        checka ( res && res->type == OPERA_CODE && res->data.opera == END_STATEMENT_INTERP,
                  "Expected end of the statement.\n\n" );
         res = res->right;
 

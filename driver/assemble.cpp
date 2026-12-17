@@ -211,8 +211,7 @@ asm_For ( legend_man_t* man, node_t* curr )
     size_t back = count++;
     size_t ext = count++;
 
-    fprintf( man->asm_file, "#For_on_line_%zu\n"
-                            ":%zu\n", curr->line, back );
+    fprintf( man->asm_file, "#For_on_line_%zu\n", curr->line );
     result *= asm_Formula( man, curr->left );
 
     fprintf( man->asm_file, "PUSH 1\n"
@@ -288,7 +287,7 @@ asm_If ( legend_man_t* man, node_t* curr )
 
     result *= asm_Formula( man, curr->left->left );
     result *= asm_Formula( man, curr->left->right );
-    fprintf( man->asm_file, "DIV\n"
+    fprintf( man->asm_file, "SUB\n"
                             "POP\n" );
     switch ( curr->left->data.opera )
     {
@@ -299,7 +298,8 @@ asm_If ( legend_man_t* man, node_t* curr )
             fprintf( man->asm_file, "JMPP :%zu\n", count );
             break;
         case EQUAL_INTERP:
-            fprintf( man->asm_file, "JMPZ :%zu\n", count );
+            fprintf( man->asm_file, "JMPP :%zu\n"
+                                    "JMPN :%zu\n", count, count );
             break;
         default:
             printlg( "Fatal failure. %s:%d\n", __FILE__, __LINE__ );
@@ -322,11 +322,12 @@ asm_Return ( legend_man_t* man, node_t* curr )
 
     bool result = true;
 
-    fprintf( man->asm_file, "#Return_of_<%s>_func\n", man->variables[ curr->data.varia ].label );
+    fprintf( man->asm_file, "#Returning_func\n" );
 
     result = asm_Formula( man, curr->left );
 
-    fprintf( man->asm_file, "POP RAX\n\n" );
+    fprintf( man->asm_file, "POP RAX\n"
+                            "RET\n\n" );
 
     return result;
 }
@@ -374,6 +375,10 @@ assemble_node ( legend_man_t* man, node_t* curr )
             {
                 case ROOT_INTERP:
                 case MAIN_INTERP:
+                    if ( curr->data.opera == ROOT_INTERP )
+                        fputs( "JMP :LegendEntry\n", man->asm_file );
+                    else
+                        fputs( ":LegendEntry\n", man->asm_file );
                     if ( curr->left )
                         assemble_node( man, curr->left );
                     if ( curr->right )
@@ -411,7 +416,15 @@ assemble_legend ( legend_man_t* man )
 {
     assert( man );
 
-    man->asm_file = fopen( "assembler.txt", "w" );
+    man->asm_file = fopen( "code/test.txt", "w" );
 
-    return assemble_node( man, man->code.top );
+    fprintf( man->asm_file, "PUSH 1\n"
+                            "POP RBP\n" );
+
+    bool res =  assemble_node( man, man->code.top );
+    fprintf( man->asm_file, "HLT\n" );
+
+    fclose( man->asm_file );
+
+    return res;
 }

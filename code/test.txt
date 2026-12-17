@@ -1,0 +1,112 @@
+PUSH 1
+POP RBP
+JMP :LegendEntry
+#Init_of_func_<voyage>
+:voyage
+PUSH RBP
+PUSH RBX
+ADD
+POP RBP
+POP [ RBP + 0 ]
+#If_on_line_3
+#---<Galahad>---
+PUSH [ RBP + 0 ]
+PUSH 0.000000
+SUB
+POP
+JMPP :1
+JMPN :1
+#Returning_func
+PUSH 1.000000
+POP RAX
+RET
+
+:1
+#==============
+
+#If_on_line_8
+#---<Galahad>---
+PUSH [ RBP + 0 ]
+PUSH 1.000000
+SUB
+POP
+JMPP :2
+JMPN :2
+#Returning_func
+PUSH 1.000000
+POP RAX
+RET
+
+:2
+#==============
+
+#Returning_func
+#Call_of_func_<voyage>
+PUSH RBP
+PUSH RBX
+#---<Galahad>---
+PUSH [ RBP + 0 ]
+PUSH 1.000000
+SUB
+CALL :voyage
+
+POP RBX
+POP RBP
+PUSH RAX
+#==============
+
+#Call_of_func_<voyage>
+PUSH RBP
+PUSH RBX
+#---<Galahad>---
+PUSH [ RBP + 0 ]
+PUSH 2.000000
+SUB
+CALL :voyage
+
+POP RBX
+POP RBP
+PUSH RAX
+#==============
+
+ADD
+POP RAX
+RET
+
+RET
+#End_of_<voyage>
+
+:LegendEntry
+#Assignment_of_<Arthur>
+PUSH 1
+PUSH RBX
+ADD
+POP RBX
+PUSH 0.000000
+POP [ RBP + 1 ]
+
+IN
+POP [ RBP + 1 ]
+#Assignment_of_<Brthur>
+PUSH 1
+PUSH RBX
+ADD
+POP RBX
+#Call_of_func_<voyage>
+PUSH RBP
+PUSH RBX
+#---<Arthur>---
+PUSH [ RBP + 1 ]
+CALL :voyage
+
+POP RBX
+POP RBP
+PUSH RAX
+#==============
+
+POP [ RBP + 2 ]
+
+PUSH [ RBP + 2 ]
+OUT
+POP
+HLT
