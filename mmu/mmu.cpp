@@ -53,6 +53,10 @@ init_mmu ( legend_man_t* man )
     if ( init_new_zone( &man->mmu ) != Success_leg )
         return Error_leg;
 
+    man->variables = ( variable_man_t* ) calloc( 4, sizeof( variable_man_t ) );
+    man->var_size = 4;
+    man->var_count = 0;
+
     was_init = true;
     return Success_leg;
 }

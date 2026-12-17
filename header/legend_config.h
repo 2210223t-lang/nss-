@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdlib.h>
+#include <stdio.h>
 
 // TODO: rename to data_type or data_type_t
 enum
@@ -225,6 +226,7 @@ struct
     size_t var_count;
     size_t var_size;
     size_t func_id;
+    FILE* asm_file;
 } legend_man_t;
 
 

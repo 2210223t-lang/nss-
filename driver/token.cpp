@@ -282,6 +282,12 @@ handle_word ( legend_man_t* man, char** cursor, node_t** curr, size_t line )
 
     name = read_word( cursor );
 
+    if ( !strcmp( name, "wanderer" ) )
+    {
+        free( name );
+        return Success_leg;
+    }
+
     while ( list[ i ].label && !res )
     {
         // TODO: macros like NUM_(n), VAR_(name), ...

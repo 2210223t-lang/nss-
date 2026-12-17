@@ -1,3 +1,258 @@
 #include <assert.h>
 #include <stdio.h>
 
+#include "legend_config.h"
+#include "log.h"
+
+static bool
+assemble_node ( legend_man_t* man, node_t* curr );
+
+
+static bool asm_Function ( legend_man_t* man, node_t* curr );
+static bool asm_For      ( legend_man_t* man, node_t* curr );
+static bool asm_While    ( legend_man_t* man, node_t* curr );
+static bool asm_If       ( legend_man_t* man, node_t* curr );
+static bool asm_Assign   ( legend_man_t* man, node_t* curr );
+static bool asm_Formula  ( legend_man_t* man, node_t* curr );
+static bool asm_Return   ( legend_man_t* man, node_t* curr );
+
+
+static int local_list_variable[ 100 ] = {};
+static size_t count = 1;
+
+
+//================Function frame functions===================
+
+static void
+determine_var_code ( legend_man_t* man, node_t* curr, size_t* count )
+{
+    assert( curr );
+    assert( man );
+
+    if ( curr->type == OPERA_CODE )
+    {
+        if ( curr->right )
+            determine_var_code( man, curr->right, count );
+        if ( curr->left )
+            determine_var_code( man, curr->left, count );
+    }
+    else
+    {
+        local_list_variable[ curr->data.varia ] = ( *count )++;
+        fprintf( man->asm_file, "#Variable_<%s>\n"
+                                "POP [ RBP + %zu ]\n",
+                 man->variables[ curr->data.varia ].label, *count - 1 );
+    }
+}
+//
+
+static bool
+asm_Function ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    size_t count = 0;
+
+    determine_var_code( man, curr->left, &count );
+
+
+
+
+}
+//=================================
+
+static bool
+asm_For ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    bool result = true;
+    size_t back = count++;
+    size_t ext = count++;
+
+    fprintf( man->asm_file, "#For_on_line_%zu\n"
+                            ":%zu\n", curr->line, back );
+    result *= asm_Formula( man, curr->left );
+
+    fprintf( man->asm_file, "PUSH 1\n"
+                            "SUB\n"
+                            ":%zu\n"
+                            "PUSH 1\n"
+                            "SUB\n"
+                            "JMPN :%zu\n", back, ext );
+
+    result *= assemble_node( man, curr->right );
+
+    fprintf( man->asm_file, "JMP :%zu\n"
+                            ":%zu\n"
+                            "============\n\n", back, ext );
+
+    return result;
+}
+
+
+
+
+static bool
+asm_While ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    bool result = true;
+    size_t back = count++;
+
+    fprintf( man->asm_file, "#If_on_line_%zu\n", curr->line );
+
+    fprintf( man->asm_file, ":%zu\n", back );
+
+    result *= asm_Formula( man, curr->left->left );
+    result *= asm_Formula( man, curr->left->right );
+    fprintf( man->asm_file, "DIV\n"
+                            "POP\n" );
+    size_t temp = count++;
+    switch ( curr->left->data.opera )
+    {
+        case MORE_INTERP:
+            fprintf( man->asm_file, "JMPN :%zu\n", temp );
+            break;
+        case LESS_INTERP:
+            fprintf( man->asm_file, "JMPP :%zu\n", temp );
+            break;
+        case EQUAL_INTERP:
+            fprintf( man->asm_file, "JMPZ :%zu\n", temp );
+            break;
+        default:
+            printlg( "Fatal failure. %s:%d\n", __FILE__, __LINE__ );
+            abort();
+    }
+
+    result *= assemble_node( man, curr->right );
+    fprintf( man->asm_file, "JMP :%zu"
+                            ":%zu\n", back, temp );
+    fprintf( man->asm_file, "==============\n\n" );
+    return result;
+}
+
+
+static bool
+asm_If ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    bool result = true;
+
+    fprintf( man->asm_file, "#If_on_line_%zu\n", curr->line );
+
+    result *= asm_Formula( man, curr->left->left );
+    result *= asm_Formula( man, curr->left->right );
+    fprintf( man->asm_file, "DIV\n"
+                            "POP\n" );
+    switch ( curr->left->data.opera )
+    {
+        case MORE_INTERP:
+            fprintf( man->asm_file, "JMPN :%zu\n", count );
+            break;
+        case LESS_INTERP:
+            fprintf( man->asm_file, "JMPP :%zu\n", count );
+            break;
+        case EQUAL_INTERP:
+            fprintf( man->asm_file, "JMPZ :%zu\n", count );
+            break;
+        default:
+            printlg( "Fatal failure. %s:%d\n", __FILE__, __LINE__ );
+            abort();
+    }
+
+    result *= assemble_node( man, curr->right );
+
+    fprintf( man->asm_file, ":%zu\n", count++ );
+    fprintf( man->asm_file, "==============\n\n" );
+    return result;
+}
+
+
+static bool
+asm_Return ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    bool result = true;
+
+    fprintf( man->asm_file, "#Return_of_<%s>_func\n", man->variables[ curr->data.varia ].label );
+
+    result = asm_Formula( man, curr->right );
+
+    fprintf( man->asm_file, "POP RAX\n\n" );
+
+    return result;
+}
+
+
+static bool
+asm_Assign ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    bool result = true;
+
+    fprintf( man->asm_file, "#Assignment_of_<%s>\n", man->variables[ curr->left->data.varia ].label );
+
+    result = asm_Formula( man, curr->right );
+
+    fprintf( man->asm_file, "POP [ RBP + %d ]\n\n", local_list_variable[ curr->left->data.varia ] );
+
+    return result;
+}
+
+
+static bool
+assemble_node ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    if ( curr->type != OPERA_CODE )
+        return false;
+
+    if ( curr->type == FUNC_CODE )
+        return asm_Function( man, curr );
+
+    switch ( curr->data.opera )
+    {
+        case ASSIGN_INTERP: asm_Assign( man, curr ); break;
+
+        case COMMA_INTERP:
+            if ( curr->left )
+                assemble_node( man, curr->left );
+            if ( curr->right )
+                assemble_node( man, curr->right );
+            break;
+
+        case IF_INTERP:     asm_If     ( man, curr ); break;
+        case WHILE_INTERP:  asm_While  ( man, curr ); break;
+        case FOR_INTERP:    asm_For    ( man, curr ); break;
+        case RETURN_INTERP: asm_Return ( man, curr ); break;
+
+        default:
+            printlg( "Assembling failure.%s:%d\n\n", __FILE__, __LINE__ );
+            return false;
+    }
+    return true;
+}
+
+
+bool
+assemble_legend ( legend_man_t* man )
+{
+    assert( man );
+
+
+
+    return Success_leg;
+}
