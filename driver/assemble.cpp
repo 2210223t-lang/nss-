@@ -17,7 +17,8 @@ static bool asm_Assign   ( legend_man_t* man, node_t* curr );
 static bool asm_Formula  ( legend_man_t* man, node_t* curr );
 static bool asm_Return   ( legend_man_t* man, node_t* curr );
 static bool asm_Call     ( legend_man_t* man, node_t* curr );
-
+static bool asm_Print    ( legend_man_t* man, node_t* curr );
+static bool asm_Input    ( legend_man_t* man, node_t* curr );
 
 
 static int local_list_variable[ 100 ] = {};
@@ -25,6 +26,33 @@ static int variable_count = 0;
 static size_t count = 1;
 
 
+//============Assembling IO stream===========
+static bool
+asm_Print ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    fprintf( man->asm_file, "PUSH [ RBP + %llu ]\n"
+                            "OUT\n"
+                            "POP\n", curr->data.varia );
+    return true;
+}
+
+
+static bool
+asm_Input ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    fprintf( man->asm_file, "IN\n"
+                            "POP [ RBP + %llu ]\n", curr->data.varia );
+    return true;
+}
+
+
+//===========================================
 static bool
 asm_call_handle ( legend_man_t* man, node_t* curr )
 {
@@ -353,6 +381,8 @@ assemble_node ( legend_man_t* man, node_t* curr )
                 case WHILE_INTERP:  asm_While  ( man, curr ); break;
                 case FOR_INTERP:    asm_For    ( man, curr ); break;
                 case RETURN_INTERP: asm_Return ( man, curr ); break;
+                case INPUT_INTERP:  asm_Input  ( man, curr ); break;
+                case PRINT_INTERP:  asm_Print  ( man, curr ); break;
 
                 default:
                     printlg( "Assembling failure.%s:%d\n\n", __FILE__, __LINE__ );

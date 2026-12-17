@@ -31,12 +31,12 @@ static node_t* get_While       ( legend_man_t* man, node_t* curr );
 static node_t* get_If          ( legend_man_t* man, node_t* curr );
 static node_t* cal_Function    ( legend_man_t* man, node_t* curr );
 static node_t* get_Condition   ( legend_man_t* man, node_t* curr );
+static node_t* get_Params_call ( legend_man_t* man, node_t* curr );
+static node_t* get_Stream      ( legend_man_t* man, node_t* curr );
 static node_t* get_Var         ( legend_man_t* man, node_t* curr, node_t** end );
 static node_t* get_Body        ( legend_man_t* man, node_t* curr, node_t** end );
 static node_t* get_Formula     ( legend_man_t* man, node_t* curr, node_t** end );
 static node_t* get_Statement   ( legend_man_t* man, node_t* curr, node_t** stmt );
-static node_t* get_Params_call ( legend_man_t* man, node_t* curr );
-
 
 //=================Formula parsing============
 static node_t*
@@ -157,6 +157,26 @@ get_Formula ( legend_man_t* man, node_t* curr, node_t** end )
     return val;
 }
 //================================================
+static node_t*
+get_Stream ( legend_man_t* man, node_t* curr )
+{
+    assert( man );
+    assert( curr );
+
+    node_t* res = nullptr;
+
+    curr->left = curr->right;
+    curr->right = nullptr;
+    curr->left->right = nullptr;
+
+    checka ( curr->left->type == VARIA_CODE, "Expected variable" );
+    checka( res && res->type == OPERA_CODE && res->data.opera == END_STATEMENT_INTERP,
+            "Expected end of the statement.\n\n" );
+
+    return res->right;
+}
+
+
 static node_t*
 get_Params_call ( legend_man_t* man, node_t* curr )
 {
@@ -343,6 +363,8 @@ get_Statement ( legend_man_t* man, node_t* curr, node_t** stmt )
             {
                 case IF_INTERP:
                 case WHILE_INTERP:      res = get_Condition_loop( man, curr ); break;
+                case INPUT_INTERP:
+                case PRINT_INTERP:      res = get_Stream( man, curr );         break;
                 case FOR_INTERP:        res = get_For( man, curr );            break;
                 case VARIABLE_INTERP: *stmt = get_Var( man, curr, &res );      break;
                 default:
@@ -375,7 +397,8 @@ get_Body ( legend_man_t* man, node_t* curr, node_t** end )
 
     res = res->right;
 
-    while ( res && ( res->type != OPERA_CODE || res->data.opera != THUS_INTERP ) )
+    while ( res && ( res->type != OPERA_CODE || ( res->data.opera != THUS_INTERP &&
+                                                  res->data.opera != RETURN_INTERP ) ) )
     {
         *free = Newnode( man, OPERA_CODE, ( node_data_t ){ .opera = COMMA_INTERP }, NULL, NULL );
         checka( *free, "Failed to allocate body node.\n\n" );
@@ -389,6 +412,20 @@ get_Body ( legend_man_t* man, node_t* curr, node_t** end )
         res = curr;
         checka( false, "Missing closing body bracket.\n\n" );
     }
+
+    if ( res->type == OPERA_CODE && res->data.opera == RETURN_INTERP )
+    {
+        node_t* ret = res;
+        ret->left = get_Formula( man, res->right, &res );
+        ret->right = nullptr;
+        checka ( res->type == OPERA_CODE && res->data.opera == END_STATEMENT_INTERP,
+                 "Expected end of the statement.\n\n" );
+        res = res->right;
+
+        *free = Newnode( man, OPERA_CODE, { .opera = COMMA_INTERP }, ret, nullptr );
+    }
+
+    checka( res && res->type == OPERA_CODE && res->data.opera == THUS_INTERP, "Expected bracket.\n\n" );
 
     *end = res->right;
     return body;
@@ -471,6 +508,7 @@ get_Function ( legend_man_t* man, node_t* curr )
             upd_free_elem;
             free->right = nullptr;
             res = temp;
+
         }
         else
         {
