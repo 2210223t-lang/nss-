@@ -140,6 +140,7 @@ add_varia ( legend_man_t* man, char* name )
         assert( man->variables );
     }
 
+    man->variables[ man->var_count ].last_init = 0;
     man->variables[ man->var_count ].label = name;
     return man->var_count++;
 }
