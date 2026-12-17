@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <stdio.h>
+#include <math.h>
 
 #include "legend_config.h"
 #include "log.h"
@@ -15,9 +16,12 @@ static bool asm_If       ( legend_man_t* man, node_t* curr );
 static bool asm_Assign   ( legend_man_t* man, node_t* curr );
 static bool asm_Formula  ( legend_man_t* man, node_t* curr );
 static bool asm_Return   ( legend_man_t* man, node_t* curr );
+static bool asm_Call     ( legend_man_t* man, node_t* curr );
+
 
 
 static int local_list_variable[ 100 ] = {};
+static int variable_count = 0;
 static size_t count = 1;
 
 
@@ -27,6 +31,8 @@ asm_Formula ( legend_man_t* man, node_t* curr )
 {
     assert( man );
     assert( curr );
+
+    size_t offset = 0;
 
     switch ( curr->type )
     {
@@ -40,13 +46,28 @@ asm_Formula ( legend_man_t* man, node_t* curr )
                      man->variables[ curr->data.varia ].label, local_list_variable[ curr->data.varia ] - 1 );
             break;
 
+        case CALL_CODE:
+            fprintf( man->asm_file, "#Call_of_func_<%s>\n"
+                                    "PUSH RBP\n"
+                                    "PUSH RBX\n",
+                     man->variables[ curr->data.varia ].label );
+
+                     asm_Formula( man, curr->left );
+
+            fprintf( man->asm_file, "CALL :%s\n\n"
+                                    "POP RBX\n"
+                                    "POP RBP\n"
+                                    "PUSH RAX\n"
+                                    "#==============\n\n",
+                     man->variables[ curr->data.varia ].label );
+            break;
         case OPERA_CODE:
             asm_Formula( man, curr->left );
             asm_Formula( man, curr->right );
             switch ( curr->data.opera )
             {
                 case MUL_INTERP:
-                    fprintf( man->asm_file, "MUL\n" );
+                    fprintf( man->asm_file, "MULT\n" );
                     break;
                 case DIV_INTERP:
                     fprintf( man->asm_file, "DIV\n" );
@@ -58,21 +79,16 @@ asm_Formula ( legend_man_t* man, node_t* curr )
                     fprintf( man->asm_file, "SUB\n" );
                     break;
 
-
-
+                default: abort();
             }
-
-
     }
-
-
     return true;
 }
 
 
 //================Function frame functions===================
 static void
-determine_var_code ( legend_man_t* man, node_t* curr, size_t* count )
+determine_var_code ( legend_man_t* man, node_t* curr )
 {
     assert( curr );
     assert( man );
@@ -80,16 +96,20 @@ determine_var_code ( legend_man_t* man, node_t* curr, size_t* count )
     if ( curr->type == OPERA_CODE )
     {
         if ( curr->right )
-            determine_var_code( man, curr->right, count );
+            determine_var_code( man, curr->right );
         if ( curr->left )
-            determine_var_code( man, curr->left, count );
+            determine_var_code( man, curr->left );
     }
     else
     {
-        local_list_variable[ curr->data.varia ] = ( *count )++;
+        local_list_variable[ curr->data.varia ] = ++variable_count;
         fprintf( man->asm_file, "#Variable_<%s>\n"
-                                "POP [ RBP + %zu ]\n",
-                 man->variables[ curr->data.varia ].label, *count - 1 );
+                                "POP [ RBP + %d ]\n"
+                                "PUSH RBX\n"
+                                "PUSH 1\n"
+                                "ADD\n"
+                                "POP RBX\n",
+                 man->variables[ curr->data.varia ].label, variable_count );
     }
 }
 
@@ -100,18 +120,29 @@ asm_Function ( legend_man_t* man, node_t* curr )
     assert( man );
     assert( curr );
 
-    size_t count = 0;
+    bool res = true;
+    for ( int i = 0; i < 100; i++ )
+        local_list_variable[ i ] = 0;
+    variable_count = 0;
 
-    determine_var_code( man, curr->left, &count );
 
     fprintf( man->asm_file, "#Init_of_func_<%s>\n"
-                            ":%s\n", man->variables[ curr->data.varia ].label,
-                                     man->variables[ curr->data.varia ].label );
+                            ":%s\n"
+                            "PUSH RBP\n"
+                            "PUSH RBX\n"
+                            "ADD\n"
+                            "POP RBP\n",
+             man->variables[ curr->data.varia ].label,
+             man->variables[ curr->data.varia ].label );
 
-    assemble_node( man, curr->right );
+    determine_var_code( man, curr->left );
+    res *= assemble_node( man, curr->right );
 
     fprintf( man->asm_file, "RET\n"
-                            "#End_of_<%s>\n\n", man->variables[ curr->data.varia ].label );
+                            "#End_of_<%s>\n\n",
+             man->variables[ curr->data.varia ].label );
+
+    return res;
 }
 //=================================
 
@@ -238,7 +269,7 @@ asm_Return ( legend_man_t* man, node_t* curr )
 
     fprintf( man->asm_file, "#Return_of_<%s>_func\n", man->variables[ curr->data.varia ].label );
 
-    result = asm_Formula( man, curr->right );
+    result = asm_Formula( man, curr->left );
 
     fprintf( man->asm_file, "POP RAX\n\n" );
 
@@ -256,9 +287,17 @@ asm_Assign ( legend_man_t* man, node_t* curr )
 
     fprintf( man->asm_file, "#Assignment_of_<%s>\n", man->variables[ curr->left->data.varia ].label );
 
+    if ( local_list_variable[ curr->left->data.varia ] == 0 )
+    {
+        local_list_variable[ curr->left->data.varia ] = ++variable_count;
+        fprintf( man->asm_file, "PUSH 1\n"
+                                "PUSH RBX\n"
+                                "ADD\n"
+                                "POP RBX\n" );
+    }
     result = asm_Formula( man, curr->right );
 
-    fprintf( man->asm_file, "POP [ RBP + %d ]\n\n", local_list_variable[ curr->left->data.varia ] );
+    fprintf( man->asm_file, "POP [ RBP + %d ]\n\n", local_list_variable[ curr->left->data.varia ] - 1 );
 
     return result;
 }
@@ -270,30 +309,40 @@ assemble_node ( legend_man_t* man, node_t* curr )
     assert( man );
     assert( curr );
 
-    if ( curr->type != OPERA_CODE )
-        return false;
-
-    if ( curr->type == FUNC_CODE )
-        return asm_Function( man, curr );
-
-    switch ( curr->data.opera )
+    switch ( curr->type )
     {
-        case ASSIGN_INTERP: asm_Assign( man, curr ); break;
+        case FUNC_CODE:
+            return asm_Function( man, curr );
 
-        case COMMA_INTERP:
-            if ( curr->left )
-                assemble_node( man, curr->left );
-            if ( curr->right )
-                assemble_node( man, curr->right );
+        case OPERA_CODE:
+            switch ( curr->data.opera )
+            {
+                case ROOT_INTERP:
+                case MAIN_INTERP:
+                    if ( curr->left )
+                        assemble_node( man, curr->left );
+                    if ( curr->right )
+                        assemble_node( man , curr->right );
+                    break;
+                case ASSIGN_INTERP: asm_Assign( man, curr ); break;
+                case COMMA_INTERP:
+                    if ( curr->left )
+                        assemble_node( man, curr->left );
+                    if ( curr->right )
+                        assemble_node( man, curr->right );
+                    break;
+
+                case IF_INTERP:     asm_If     ( man, curr ); break;
+                case WHILE_INTERP:  asm_While  ( man, curr ); break;
+                case FOR_INTERP:    asm_For    ( man, curr ); break;
+                case RETURN_INTERP: asm_Return ( man, curr ); break;
+
+                default:
+                    printlg( "Assembling failure.%s:%d\n\n", __FILE__, __LINE__ );
+                    return false;
+            }
             break;
-
-        case IF_INTERP:     asm_If     ( man, curr ); break;
-        case WHILE_INTERP:  asm_While  ( man, curr ); break;
-        case FOR_INTERP:    asm_For    ( man, curr ); break;
-        case RETURN_INTERP: asm_Return ( man, curr ); break;
-
         default:
-            printlg( "Assembling failure.%s:%d\n\n", __FILE__, __LINE__ );
             return false;
     }
     return true;
@@ -305,7 +354,7 @@ assemble_legend ( legend_man_t* man )
 {
     assert( man );
 
+    man->asm_file = fopen( "assembler.txt", "w" );
 
-
-    return Success_leg;
+    return assemble_node( man, man->code.top );
 }

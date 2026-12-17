@@ -12,6 +12,7 @@ data_types_e
     VARIA_CODE = 3,
     SENT_CODE  = 4,
     FUNC_CODE  = 5,
+    CALL_CODE  = 6,
 };
 
 // TODO: struct for tokens

@@ -1,0 +1,28 @@
+#Assignment_of_<x>
+PUSH 1
+PUSH RBX
+ADD
+POP RBX
+PUSH 0.000000
+POP [ RBP + 0 ]
+
+#For_on_line_3
+:1
+PUSH 3.000000
+PUSH 1
+SUB
+:1
+PUSH 1
+SUB
+JMPN :2
+#Assignment_of_<x>
+#---<x>---
+PUSH [ RBP + 0 ]
+PUSH 1.000000
+ADD
+POP [ RBP + 0 ]
+
+JMP :1
+:2
+============
+

@@ -196,8 +196,10 @@ cal_Function ( legend_man_t* man, node_t* curr )
 
     node_t* res = curr;
 
+    res->type = CALL_CODE;
+
     res = get_Params_call( man, res->right );
-    return res->right;
+    return res;
 }
 
 
