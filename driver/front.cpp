@@ -205,7 +205,7 @@ get_Params_call ( legend_man_t* man, node_t* curr )
     if ( !res || res->type != OPERA_CODE || res->data.opera != CLOS_BRACKET_INTERP )
     {
         printlg( "Error: %zu line, missing closing bracket.\n\n", res ? res->line : curr->line );
-        abort();
+        exit ( 1 );
     }
     return res->right;
 }
@@ -456,7 +456,7 @@ get_Params ( legend_man_t* man, node_t* curr )
         if ( res->type != VARIA_CODE )
         {
             printlg( "Error: %zu line: missing expected variable.\n\n", res->line );
-            abort();
+            exit ( 1 );
         }
         man->variables[ res->data.varia ].last_init = man->func_id;
         res = res->right;
@@ -465,7 +465,7 @@ get_Params ( legend_man_t* man, node_t* curr )
     if ( res->type != OPERA_CODE || res->data.opera != CLOS_BRACKET_INTERP )
     {
         printlg( "Error: %zu line, missing closing bracket.\n\n", res->line );
-        abort();
+        exit ( 1 );
     }
     return res->right;
 }
@@ -516,14 +516,14 @@ get_Function ( legend_man_t* man, node_t* curr )
         else
         {
             printlg( "Error: missing body function in %zu line.\n\n", res->line );
-            abort();
+            exit ( 1 );
         }
         return res;
     }
     else
     {
         printlg( "Error: incorrect formula in %zu line.\n\n", curr->line );
-        abort();
+        exit ( 1 );
     }
 }
 

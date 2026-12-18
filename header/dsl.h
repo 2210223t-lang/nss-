@@ -6,6 +6,10 @@
 const double E = 2.718281828459045;
 
 #define __KON( val ) Newnode( man, KONST_CODE, { .konst = ( val ) }, nullptr, nullptr )
+#define __OPE( val ) Newnode( man, OPERA_CODE, { .opera = ( val ) }, nullptr, nullptr )
+#define __SEN( val ) Newnode( man, VARIA_CODE, { .sent  = ( val ) }, nullptr, nullptr )
+// #define __VAR( val ) Newnode( man, VARIA_CODE, { .var})
+
 #define __NEG( operand ) __MUL( __KON( -1 ), ( operand ) )
 #define __VARIA( index ) Newnode( man, VARIA_CODE, { .varia = ( index ) }, nullptr, nullptr )
 

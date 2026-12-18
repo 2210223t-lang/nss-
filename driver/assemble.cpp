@@ -39,9 +39,6 @@ asm_Print ( legend_man_t* man, node_t* curr )
                             "OUT\n"
                             "POP\n", local_list_variable[ arg->data.varia ] - 1 );
 
-    // printf( "Name: <%s>\n"
-    //         "Value: %lld\n"
-    //         "Offset: %d\n\n", man->variables[ curr->data.varia] )
     return true;
 }
 
@@ -139,7 +136,7 @@ asm_Formula ( legend_man_t* man, node_t* curr )
 
                 default:
                     printlg( "Error: unknown formula in line %zu.\n", curr->line );
-                    abort();
+                    exit ( 1 );
             }
     }
     return true;
@@ -264,7 +261,7 @@ asm_While ( legend_man_t* man, node_t* curr )
             break;
         default:
             printlg( "Fatal failure. %s:%d\n", __FILE__, __LINE__ );
-            abort();
+            exit ( 1 );
     }
 
     result *= assemble_node( man, curr->right );
@@ -303,7 +300,7 @@ asm_If ( legend_man_t* man, node_t* curr )
             break;
         default:
             printlg( "Fatal failure. %s:%d\n", __FILE__, __LINE__ );
-            abort();
+            exit ( 1 );
     }
 
     result *= assemble_node( man, curr->right );

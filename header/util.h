@@ -20,4 +20,4 @@
                                     printlg( "Error: %zu line.%s", res->line, sentence );\
                                 else \
                                     fprintf( stderr, "Error appeared in %s:%d\n", __FILE__, __LINE__ );\
-                                abort(); } } while ( 0 )
+                                exit ( 1 ); } } while ( 0 )

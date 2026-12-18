@@ -11,16 +11,17 @@ Thus passed the years
 
 legend
 Begins
-    Behold Gawain receives the blessing of 0.  |A
-    Behold Lancelot receives the blessing of 0.|B
-    Behold Galahad receives the blessing of 0. |C
+    Behold Gawain   receives the blessing of 0.  |A
+    Behold Lancelot receives the blessing of 0.  |B
+    Behold Galahad  receives the blessing of 0.  |C
+
     heed Gawain.
     heed Lancelot.
     heed Galahad.
 
-    Behold Bedivere receives the blessing of 0. |Count
-    Behold Percival receives the blessing of 0. |1st
-    Behold Tristan receives the blessing of 0.  |2nd
+    Behold Bedivere receives the blessing of 0.  |Count
+    Behold Percival receives the blessing of 0.  |1st
+    Behold Tristan receives the blessing of 0.   |2nd
 
     Should within Gawain equals 0 beyond
     Begins

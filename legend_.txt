@@ -1,4 +1,4 @@
-chapter voyage within Galahad beyond
+chapter voyage within Galahad, Bors, Tristan beyond
 Begins
 
     Should within Galahad equals 0 beyond
@@ -18,12 +18,14 @@ legend
 Begins
 
     Behold Arthur receives the blessing of 0.
+    Behold Crthur receives the blessing of 0.
+    Behold Brthur receives the blessing of 0.
 
     heed Arthur.
 
-    Behold Brthur receives the blessing of voyage within Arthur beyond.
+    Behold Drthur receives the blessing of voyage within Arthur, Brthur, Crthur beyond.
 
-    sing Brthur.
+    Let the bard sing Brthur.
 
 Thus passed the years
 $

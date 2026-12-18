@@ -7,6 +7,8 @@ PUSH RBP
 PUSH RBX
 ADD
 POP RBP
+POP [ RBP + 2 ]
+POP [ RBP + 1 ]
 POP [ RBP + 0 ]
 #If_on_line_3
 #---<Galahad>---
@@ -83,11 +85,27 @@ PUSH RBX
 ADD
 POP RBX
 PUSH 0.000000
-POP [ RBP + 1 ]
+POP [ RBP + 3 ]
+
+#Assignment_of_<Crthur>
+PUSH 1
+PUSH RBX
+ADD
+POP RBX
+PUSH 0.000000
+POP [ RBP + 4 ]
+
+#Assignment_of_<Brthur>
+PUSH 1
+PUSH RBX
+ADD
+POP RBX
+PUSH 0.000000
+POP [ RBP + 5 ]
 
 IN
-POP [ RBP + 1 ]
-#Assignment_of_<Brthur>
+POP [ RBP + 3 ]
+#Assignment_of_<Drthur>
 PUSH 1
 PUSH RBX
 ADD
@@ -96,7 +114,11 @@ POP RBX
 PUSH RBP
 PUSH RBX
 #---<Arthur>---
-PUSH [ RBP + 1 ]
+PUSH [ RBP + 3 ]
+#---<Brthur>---
+PUSH [ RBP + 5 ]
+#---<Crthur>---
+PUSH [ RBP + 4 ]
 CALL :voyage
 
 POP RBX
@@ -104,9 +126,9 @@ POP RBP
 PUSH RAX
 #==============
 
-POP [ RBP + 2 ]
+POP [ RBP + 6 ]
 
-PUSH [ RBP + 2 ]
+PUSH [ RBP + 5 ]
 OUT
 POP
 HLT

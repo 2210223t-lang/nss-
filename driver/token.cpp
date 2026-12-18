@@ -12,13 +12,14 @@
 #include "log.h"
 #include "util.h"
 #include "mmu_essentials.h"
+#include "dsl.h"
 
 
 // RENAME keywords
 static const terminal_word list[] =
 {
     // TODO: ident
-        // Arithmetic operators
+    // Arithmetic operators
     { "gains",       PLUS_INTERP  },
     { "forfeits",    MINUS_INTERP },
     { "magnified",   MUL_INTERP   },
@@ -93,7 +94,7 @@ static const terminal_word list[] =
     { "lowers",      LOWERS_INTERP },
     { "banner",      BANNER_INTERP },
 
-    // Lifetime and succession
+    // Lifespan and succession
     { "lineage",     LINEAGE_INTERP    },
     { "immortal",    IMMORTAL_INTERP   },
     { "age",         AGE_INTERP        },
@@ -104,12 +105,12 @@ static const terminal_word list[] =
     { "renown",      RENOWN_INTERP },
     { "year",        YEAR_INTERP   },
 
-    // Oaths
+    // Some shit
     { "swears",      SWEARS_INTERP  },
     { "oath",        OATH_INTERP    },
     { "eternal",     ETERNAL_INTERP },
 
-    // Auxiliary words
+    // Stuff
     { "the",         THE_INTERP },
     { "of",          OF_INTERP  },
     { "his",         HIS_INTERP },
@@ -293,7 +294,7 @@ handle_word ( legend_man_t* man, char** cursor, node_t** curr, size_t line )
         // TODO: macros like NUM_(n), VAR_(name), ...
         if ( !strcmp( list[ i ].label, name ) )
         {
-            res = Newnode( man, OPERA_CODE, (node_data_t){ .opera = list[ i ].code }, nullptr, nullptr );
+            res =__OPE( list[ i ].code );
             free( name );
         }
         i++;
@@ -329,7 +330,6 @@ handle_num( legend_man_t* man, char** cursor, node_t** curr, const size_t line )
     *cursor = cursor_back;
 
     res = Newnode( man, KONST_CODE, node_data_t{ .konst = val }, nullptr, nullptr );
-
     res->line = line;
 
     if ( *curr )
@@ -353,7 +353,7 @@ is_opera ( char cursor )
     return false;
 }
 
-
+//FIXME struct parse_context { ... } CTX <--- context
 static Errors_legend
 handle_opera ( legend_man_t* man, char** cursor, node_t** curr, const size_t line )
 {
@@ -474,14 +474,12 @@ merge_tokens ( node_t* curr,
 
         next = next->right;
     }
-
     while ( curr->right != next )
     {
         node_t* tmp = curr->right;
 
         curr->right = tmp->right;
     }
-
     curr->data.opera = result;
     return true;
 }
