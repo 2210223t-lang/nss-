@@ -6,7 +6,7 @@
 Errors_legend
 init_mmu ( legend_man_t* man );
 
-char*
+node_t*
 find_space_node_t ( legend_man_t* man );
 
 Errors_legend

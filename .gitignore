@@ -3,3 +3,4 @@ TODO
 .vscode
 *.svg
 *.dot
+a.out.dSYM

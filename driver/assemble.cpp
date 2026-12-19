@@ -16,7 +16,6 @@ static bool asm_If       ( legend_man_t* man, node_t* curr );
 static bool asm_Assign   ( legend_man_t* man, node_t* curr );
 static bool asm_Formula  ( legend_man_t* man, node_t* curr );
 static bool asm_Return   ( legend_man_t* man, node_t* curr );
-static bool asm_Call     ( legend_man_t* man, node_t* curr );
 static bool asm_Print    ( legend_man_t* man, node_t* curr );
 static bool asm_Input    ( legend_man_t* man, node_t* curr );
 
@@ -188,6 +187,8 @@ asm_Function ( legend_man_t* man, node_t* curr )
              man->variables[ curr->data.varia ].label );
 
     determine_var_code( man, curr->left );
+    fprintf( man->asm_file, "PUSH %d\n"
+                            "POP RBX\n", variable_count );
     res *= assemble_node( man, curr->right );
 
     fprintf( man->asm_file, "RET\n"
@@ -372,8 +373,11 @@ assemble_node ( legend_man_t* man, node_t* curr )
             {
                 case ROOT_INTERP:
                 case MAIN_INTERP:
+                    variable_count = 0;
+                    for ( int i = 0; i < 100; i++ )
+                        local_list_variable[ i ] = 0;
                     if ( curr->data.opera == ROOT_INTERP )
-                        fputs( "JMP :LegendEntry\n", man->asm_file );
+                        fputs( "JMP :LegendEntry\n PUSH 0\n POP RBX\n", man->asm_file );
                     else
                         fputs( ":LegendEntry\n", man->asm_file );
                     if ( curr->left )

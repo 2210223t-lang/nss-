@@ -8,31 +8,34 @@
 
 
 static const terminal_word words[] = {
-    { "gains",                 PLUS_INTERP },
-    { "forfeits",              MINUS_INTERP },
-    { "magnified",             MUL_INTERP },
-    { "divided",               DIV_INTERP },
-    { "-|==>",                 MORE_INTERP },
-    { "<==|-",                 LESS_INTERP },
-    { "equals",                EQUAL_INTERP },
-    { "within",                OPEN_BRACKET_INTERP },
-    { "beyond",                CLOS_BRACKET_INTERP },
-    { "Begins",                OPEN_BODY_INTERP },
-    { "Thus passed the years", THUS_INTERP },
-    { ".",                     END_STATEMENT_INTERP },
-    { "Behold",                VARIABLE_INTERP },
-    { "receives the blessing of", ASSIGN_INTERP },
-    { "legend",                MAIN_INTERP },
-    { "chapter",               FUNCTION_INTERP },
-    { "Offer tribute",         RETURN_INTERP },
-    { "heed",                   INPUT_INTERP },
-    { "Let the bard sing",      PRINT_INTERP },
-    { "Should",                IF_INTERP },
-    { "Whilst",                WHILE_INTERP },
-    { "Throughout",            FOR_INTERP },
-    { NULL,                    UNKNOWN_INTERP }
+{ "gayneth",                    PLUS_INTERP },
+{ "forfeyteth",                 MINUS_INTERP },
+{ "multiplyed",                 MUL_INTERP },
+{ "deuyded",                    DIV_INTERP },
+{ "-|==>",                      MORE_INTERP },
+{ "<==|-",                      LESS_INTERP },
+{ "equall",                     EQUAL_INTERP },
+{ "wythin",                     OPEN_BRACKET_INTERP },
+{ "beyonde",                    CLOS_BRACKET_INTERP },
+{ "Begynneth",                  OPEN_BODY_INTERP },
+{ "Thus passed the yeres",      THUS_INTERP },
+{ ".",                          END_STATEMENT_INTERP },
+{ "Beholde",                    VARIABLE_INTERP },
+{ "receyveth the blessyng of",  ASSIGN_INTERP },
+{ "legende",                    MAIN_INTERP },
+{ "chapytre",                   FUNCTION_INTERP },
+{ "Offre trybute",              RETURN_INTERP },
+{ "herken",                     INPUT_INTERP },
+{ "Lette the mynstrel synge",   PRINT_INTERP },
+{ "Yf",                         IF_INTERP },
+{ "Whyle",                      WHILE_INTERP },
+{ "Thurghout",                  FOR_INTERP },
+{ nullptr,                      UNKNOWN_INTERP }
 };
 
+
+static bool
+print_node ( const legend_man_t* man, FILE* out, const node_t* curr, unsigned char* declared );
 
 
 static bool
@@ -63,19 +66,16 @@ print_word ( FILE* out, opera_codes_e code )
     return false;
 }
 
+
 static bool
 is_op ( const node_t* node, opera_codes_e code )
 {
     return node && node->type == OPERA_CODE && node->data.opera == code;
 }
 
-static bool
-print_node ( const legend_man_t* man, FILE* out, const node_t* curr,
-             unsigned char* declared );
 
 static bool
-print_args ( const legend_man_t* man, FILE* out, const node_t* list,
-             unsigned char* declared, bool parameters )
+print_args ( const legend_man_t* man, FILE* out, const node_t* list, unsigned char* declared, bool parameters )
 {
     if ( !is_op( list, OPEN_BRACKET_INTERP ) )
         return false;
@@ -102,7 +102,8 @@ print_args ( const legend_man_t* man, FILE* out, const node_t* list,
         list = is_op( list->right, COMMA_INTERP ) ? list->right : NULL;
     }
 
-    return fputs( " beyond", out ) != EOF;
+    fputs( " beyond", out );
+    return true;
 }
 
 
@@ -117,58 +118,8 @@ print_block ( const legend_man_t* man, FILE* out, const node_t* body,
 
 
 static bool
-print_node ( const legend_man_t* man, FILE* out, const node_t* curr,
-             unsigned char* declared )
+print_opera ( const legend_man_t* man, const node_t* curr, FILE* out, unsigned char* declared )
 {
-    if ( !curr )
-        return true;
-
-    switch ( curr->type )
-    {
-        case KONST_CODE:
-            return fprintf( out, "%g", curr->data.konst ) >= 0;
-
-        case VARIA_CODE:
-        case CALL_CODE:
-        case FUNC_CODE:
-        {
-            if ( curr->data.varia >= man->var_count )
-                return false;
-
-            const char* name = man->variables[curr->data.varia].label;
-            if ( !name )
-                return false;
-
-            if ( curr->type == VARIA_CODE )
-                return fputs( name, out ) != EOF;
-
-            if ( curr->type == CALL_CODE )
-                return fputs( name, out ) != EOF &&
-                       print_args( man, out, curr->right, declared, false );
-
-            memset( declared, 0, man->var_count );
-            fprintf( out, "chapter %s", name );
-
-            const node_t* body = curr->left;
-            if ( is_op( curr->left, OPEN_BRACKET_INTERP ) )
-            {
-                if ( !print_args( man, out, curr->left, declared, true ) )
-                    return false;
-
-                body = curr->right ? curr->right->left : NULL;
-            }
-
-            fputc( '\n', out );
-            return print_block( man, out, body, declared );
-        }
-
-        case OPERA_CODE:
-            break;
-
-        default:
-            return false;
-    }
-
     switch ( curr->data.opera )
     {
         case ROOT_INTERP:
@@ -264,14 +215,68 @@ print_node ( const legend_man_t* man, FILE* out, const node_t* curr,
     }
 }
 
+
+static bool
+print_node ( const legend_man_t* man, FILE* out, const node_t* curr, unsigned char* declared )
+{
+    if ( !curr )
+        return true;
+
+    switch ( curr->type )
+    {
+        case KONST_CODE:
+            return fprintf( out, "%g", curr->data.konst ) >= 0;
+
+        case VARIA_CODE:
+        case CALL_CODE:
+        case FUNC_CODE:
+        {
+            if ( curr->data.varia >= man->var_count )
+                return false;
+
+            const char* name = man->variables[ curr->data.varia ].label;
+            if ( !name )
+                return false;
+
+            if ( curr->type == VARIA_CODE )
+                return fputs( name, out ) != EOF;
+
+            if ( curr->type == CALL_CODE )
+                return fputs( name, out ) != EOF &&
+                       print_args( man, out, curr->right, declared, false );
+
+            memset( declared, 0, man->var_count );
+            fprintf( out, "chapter %s", name );
+
+            const node_t* body = curr->left;
+            if ( is_op( curr->left, OPEN_BRACKET_INTERP ) )
+            {
+                if ( !print_args( man, out, curr->left, declared, true ) )
+                    return false;
+
+                body = curr->right ? curr->right->left : NULL;
+            }
+
+            fputc( '\n', out );
+            return print_block( man, out, body, declared );
+        }
+
+        case OPERA_CODE:
+            return print_opera( man, curr, out, declared );
+
+        default:
+            return false;
+    }
+
+}
+
 Errors_legend
 print_legend ( const legend_man_t* man, FILE* out )
 {
     if ( !man || !out || !man->code.top )
         return Error_leg;
 
-    unsigned char* declared = (unsigned char*) calloc(
-        man->var_count ? man->var_count : 1, sizeof( *declared ) );
+    unsigned char* declared = ( unsigned char* ) calloc( man->var_count, sizeof( *declared ) );
     if ( !declared )
         return Error_leg;
 

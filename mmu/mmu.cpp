@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <cstddef>
 #include <stdio.h>
 
 #include "legend_config.h"
@@ -62,7 +63,7 @@ init_mmu ( legend_man_t* man )
 }
 
 
-char*
+node_t*
 find_space_node_t ( legend_man_t* man )
 {
     assert( man );
@@ -73,7 +74,7 @@ find_space_node_t ( legend_man_t* man )
         if ( init_new_zone( mmu ) == Error_leg )
             return nullptr;
 
-    return mmu->area[ mmu->quantity - 1 ].data_zone + sizeof( node_t ) * ( mmu->area[ mmu->quantity - 1 ].quantity++ );
+    return (node_t *)(void *)(mmu->area[ mmu->quantity - 1 ].data_zone + sizeof( node_t ) * ( mmu->area[ mmu->quantity - 1 ].quantity++ ));
 }
 
 
@@ -82,7 +83,7 @@ destr_mmu ( legend_man_t* man )
 {
     assert( man );
 
-    for ( int i = 0; i < man->mmu.quantity; i++ )
+    for ( size_t i = 0; i < man->mmu.quantity; i++ )
         free( man->mmu.area[ i ].data_zone );
 
     free( man->mmu.area );

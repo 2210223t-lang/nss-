@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <cstddef>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -119,6 +120,105 @@ static const terminal_word list[] =
     { "an",          AN_INTERP  },
     { "to",          TO_INTERP  },
 
+    { "gayneth",    PLUS_INTERP  },
+    { "forfeyteth",  MINUS_INTERP },
+    { "multiplyed",  MUL_INTERP   },
+    { "deuyded",     DIV_INTERP   },
+    { "/",           DIV_INTERP   },
+
+    // Comparison operators
+    { "-|==>",       MORE_INTERP      },
+    { "<==|-",       LESS_INTERP      },
+    { "equall",      EQUAL_INTERP     },
+    { "unequall",    NOT_EQUAL_INTERP },
+
+    // Logical operators
+    { "and",         AND_INTERP },
+    { "or",          OR_INTERP  },
+    { "nat",         NOT_INTERP },
+
+    // Delimiters
+    { "wythin",      OPEN_BRACKET_INTERP },
+    { "beyonde",     CLOS_BRACKET_INTERP },
+    { ",",           COMMA_INTERP        },
+    { ".",           END_STATEMENT_INTERP },
+
+    // Variable declaration
+    { "Beholde",     VARIABLE_INTERP },
+    { "wyth",        WITH_INTERP     },
+    { "honour",      HONOUR_INTERP   },
+    { "wayfarer",    CONST_INTERP    },
+
+    // Program structure
+    { "legende",     MAIN_INTERP     },
+    { "epiloge",     END_MAIN_INTERP },
+    { "chapytre",    FUNCTION_INTERP },
+    { "Begynneth",   OPEN_BODY_INTERP },
+    { "Thus",        THUS_INTERP     },
+    { "endeth",      ENDS_INTERP     },
+    { "Offre",       OFFER_INTERP    },
+    { "trybute",     RETURN_INTERP   },
+
+    // Control flow
+    { "Thurghout",   FOR_INTERP    },
+    { "Whyle",       WHILE_INTERP  },
+    { "Yf",          IF_INTERP     },
+    { "Ellis",       ELSE_INTERP   },
+    { "passed",      PASSED_INTERP },
+    { "yeres",       YEARS_INTERP  },
+    { "assaye",      TRIAL_INTERP  },
+
+    // Input / Output
+    { "Lette",       LET_INTERP   },
+    { "mynstrel",    BARD_INTERP  },
+    { "mynstrels",   BARDS_INTERP },
+    { "synge",       PRINT_INTERP },
+    { "herken",      INPUT_INTERP },
+
+    // Knight actions
+    { "offreth",     OFFERS_INTERP   },
+    { "prayere",     INC_INTERP      },
+    { "committeth",  COMMITS_INTERP  },
+    { "synne",       DEC_INTERP      },
+    { "receyveth",   RECEIVES_INTERP },
+    { "blessyng",    ASSIGN_INTERP   },
+    { "enheriteth",  INHERIT_INTERP  },
+    { "falleth",     FALLS_INTERP    },
+
+    // Duels
+    { "chaleng­eth", CHALLENGES_INTERP },
+    { "duell",       DUEL_INTERP       },
+
+    // Logging
+    { "reyseth",     RAISES_INTERP },
+    { "lowereth",    LOWERS_INTERP },
+    { "baner",       BANNER_INTERP },
+
+    // Lifespan and succession
+    { "lynage",      LINEAGE_INTERP    },
+    { "immortall",   IMMORTAL_INTERP   },
+    { "age",         AGE_INTERP        },
+    { "lyf",         LIFESPAN_INTERP   },
+    { "generacion",  GENERATION_INTERP },
+
+    // Global properties
+    { "renoun",      RENOWN_INTERP },
+    { "yere",        YEAR_INTERP   },
+
+    // Some shit
+    { "swereth",     SWEARS_INTERP  },
+    { "othe",        OATH_INTERP    },
+    { "eternall",    ETERNAL_INTERP },
+
+    // Stuff
+    { "the",         THE_INTERP },
+    { "of",          OF_INTERP  },
+    { "hys",         HIS_INTERP },
+    { "hir",         HER_INTERP },
+    { "a",           A_INTERP   },
+    { "an",          AN_INTERP  },
+    { "to",          TO_INTERP  },
+
     { nullptr, ROOT_INTERP }
 };
 
@@ -160,7 +260,7 @@ handle_varia ( legend_man_t* man, char* name )
         assert( man->variables );
     }
 
-    for ( int i = 0; i < man->var_count; i++ )
+    for ( size_t i = 0; i < man->var_count; i++ )
         if ( !strcmp( name, man->variables[ i ].label ) )
         {
             free( name );
@@ -189,7 +289,7 @@ Getsize( int fd )
     struct stat buf = {};
     fstat( fd, &buf );
 
-    return buf.st_size;
+    return (size_t)buf.st_size;
 }
 
 
@@ -198,7 +298,7 @@ read_opera ( char** cursor )
 {
     assert( cursor );
 
-    int count = 0;
+    size_t count = 0;
     char* res = nullptr;
 
     if ( **cursor == '(' || **cursor == ')' || **cursor == ',' || **cursor == '.' )
@@ -249,7 +349,7 @@ read_word ( char** cursor )
 {
     assert( cursor );
 
-    int count = 0;
+    size_t count = 0;
     char* res = nullptr;
 
     while( ( 'a' <= **cursor && **cursor <= 'z' ) ||
@@ -278,7 +378,6 @@ handle_word ( legend_man_t* man, char** cursor, node_t** curr, size_t line )
 
     node_t* res = nullptr;
     char* name = nullptr;
-    uint32_t n = 0;
     int i = 0;
 
     name = read_word( cursor );
@@ -364,8 +463,6 @@ handle_opera ( legend_man_t* man, char** cursor, node_t** curr, const size_t lin
 
     char* val = nullptr;
     node_t* res = nullptr;
-    int code = 0;
-    uint32_t offset = 0;
     int i = 0;
 
     val = read_opera( cursor );
@@ -490,7 +587,6 @@ cat_tokens ( legend_man_t* man )
 {
     assert( man );
 
-    node_t* prev = man->code.top;
     node_t* curr = man->code.top->right;
 
     while ( curr )
@@ -548,7 +644,6 @@ cat_tokens ( legend_man_t* man )
                     break;
             }
         }
-        prev = curr;
         curr = curr->right;
     }
 
