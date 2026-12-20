@@ -2,16 +2,19 @@
 #include <assert.h>
 
 #include "cross.h"
-
+#include "util.h"
 
 
 static void
 write_data ( legend_man_t* man, FILE* out, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return;
+
     assert( man );
     assert( out );
 
-    fprintf( out, "(%c", curr->type );
+    fprintf( out, "%c", curr->type );
     if ( curr->type == CALL_CODE ||
          curr->type == FUNC_CODE ||
          curr->type == VARIA_CODE )
@@ -30,6 +33,9 @@ write_data ( legend_man_t* man, FILE* out, node_t* curr )
 static void
 write_elem( legend_man_t* man, FILE* out, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return;
+
     assert( man );
     assert( out );
 
@@ -47,15 +53,18 @@ write_elem( legend_man_t* man, FILE* out, node_t* curr )
 Errors_legend
 write ( legend_man_t* man )
 {
+    if ( !man || man->stat != Success_Legend )
+        return Error_leg;
+
     assert( man );
 
-    FILE* out = fopen( "code/cross.txt", "w" );
+    FILE* out = fopend( "code/cross.txt", "w" );
     if ( !out )
         return Error_leg;
 
     write_elem( man, out, man->code.top );
 
-    if ( fclose( out ) != 0 )
-        return Error_leg;
-    return Success_leg;
+    fclosed( out, "code/cross.txt" );
+
+    return Success_Legend;
 }

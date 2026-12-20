@@ -6,7 +6,7 @@
 #include "cross.h"
 #include "mmu.h"
 #include "mmu_essentials.h"
-
+#include "util.h"
 
 // Leave the opening parenthesis of the left child in the stream.
 static char*
@@ -52,6 +52,9 @@ read_value_text ( FILE* in )
 static bool
 intern_name ( legend_man_t* man, char* name, node_data_t* data )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     for ( size_t index = 0; index < man->var_count; index++ )
     {
         if ( strcmp( man->variables[index].label, name ) == 0 )
@@ -89,6 +92,9 @@ intern_name ( legend_man_t* man, char* name, node_data_t* data )
 static bool
 read_node_data ( legend_man_t* man, FILE* in, int type, node_data_t* data )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     char* value_text = read_value_text( in );
     if ( !value_text )
         return false;
@@ -134,19 +140,19 @@ read_node_data ( legend_man_t* man, FILE* in, int type, node_data_t* data )
 static bool
 read_elem ( legend_man_t* man, FILE* in, node_t** node )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     if ( fgetc( in ) != '(' )
         return false;
 
-    int marker = fgetc( in );
-    if ( marker == ')' )
+    int type = fgetc( in );
+    if ( type == ')' )
     {
         *node = NULL;
         return true;
     }
-    if ( marker != '(' )
-        return false;
 
-    int type = fgetc( in );
     node_data_t data = {};
     if ( !read_node_data( man, in, type, &data ) )
         return false;
@@ -168,7 +174,7 @@ read_elem ( legend_man_t* man, FILE* in, node_t** node )
 
 
 static void
-release_tree_storage ( legend_man_t* man )
+clean_ast ( legend_man_t* man )
 {
     for ( size_t index = 0; index < man->var_count; index++ )
         free( man->variables[index].label );
@@ -182,41 +188,31 @@ release_tree_storage ( legend_man_t* man )
 Errors_legend
 read ( legend_man_t* man, const char* filename )
 {
+    if ( !man || man->stat != Success_Legend )
+        return Error_leg;
+
     int c = 0;
     if ( !man || !filename )
         return Error_leg;
 
-    FILE* in = fopen( filename, "rb" );
+    FILE* in = fopend( filename, "r" );
     if ( !in )
         return Error_leg;
 
-    // Stage the tree so a failed read leaves the existing AST intact.
     legend_man_t loaded = {};
-    bool valid = init_mmu( &loaded ) == Success_leg && loaded.variables &&
-                 read_elem( &loaded, in, &loaded.code.top );
+    init_mmu( &loaded );
+    read_elem( &loaded, in, &loaded.code.top );
 
-    if ( valid )
-    {
-        do {
-            c = fgetc( in );
-        } while ( c == ' ' || c == '\n' );
+    do {
+        c = fgetc( in );
+    } while ( c == ' ' || c == '\n' );
 
-        valid = c == EOF && !ferror( in );
-    }
-    if ( fclose( in ) != 0 )
-        valid = false;
-    if ( !valid )
-    {
-        release_tree_storage( &loaded );
-        return Error_leg;
-    }
-
-    release_tree_storage( man );
+    clean_ast( man );
     man->code = loaded.code;
     man->mmu = loaded.mmu;
     man->variables = loaded.variables;
     man->var_count = loaded.var_count;
     man->var_size = loaded.var_size;
     man->func_id = 0;
-    return Success_leg;
+    return Success_Legend;
 }

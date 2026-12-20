@@ -55,7 +55,7 @@ print_word ( FILE* out, opera_codes_e code )
             case END_STATEMENT_INTERP:
             case OPEN_BODY_INTERP:
             case THUS_INTERP:
-                fputc( '\n', out );
+                fputs( "\n\n", out );
                 break;
 
             default:
@@ -77,6 +77,9 @@ is_op ( const node_t* node, opera_codes_e code )
 static bool
 print_args ( const legend_man_t* man, FILE* out, const node_t* list, unsigned char* declared, bool parameters )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     if ( !is_op( list, OPEN_BRACKET_INTERP ) )
         return false;
 
@@ -111,6 +114,9 @@ static bool
 print_block ( const legend_man_t* man, FILE* out, const node_t* body,
               unsigned char* declared )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     return print_word( out, OPEN_BODY_INTERP ) &&
            print_node( man, out, body, declared ) &&
            print_word( out, THUS_INTERP );
@@ -120,6 +126,9 @@ print_block ( const legend_man_t* man, FILE* out, const node_t* body,
 static bool
 print_opera ( const legend_man_t* man, const node_t* curr, FILE* out, unsigned char* declared )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     switch ( curr->data.opera )
     {
         case ROOT_INTERP:
@@ -219,6 +228,9 @@ print_opera ( const legend_man_t* man, const node_t* curr, FILE* out, unsigned c
 static bool
 print_node ( const legend_man_t* man, FILE* out, const node_t* curr, unsigned char* declared )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     if ( !curr )
         return true;
 
@@ -273,6 +285,9 @@ print_node ( const legend_man_t* man, FILE* out, const node_t* curr, unsigned ch
 Errors_legend
 print_legend ( const legend_man_t* man, FILE* out )
 {
+    if ( !man || man->stat != Success_Legend )
+        return Error_leg;
+
     if ( !man || !out || !man->code.top )
         return Error_leg;
 
@@ -280,9 +295,9 @@ print_legend ( const legend_man_t* man, FILE* out )
     if ( !declared )
         return Error_leg;
 
-    bool ok = print_node( man, out, man->code.top, declared ) &&
-              fputs( "$\n", out ) != EOF;
+    print_node( man, out, man->code.top, declared );
+    fputs( "$\n", out );
 
     free( declared );
-    return ok ? Success_leg : Error_leg;
+    return Success_Legend;
 }

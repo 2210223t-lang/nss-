@@ -10,6 +10,9 @@
 node_t*
 Newnode ( legend_man_t* man, int type, node_data_t data, node_t* left, node_t* right )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
 
     node_t* result = ( node_t* ) find_space_node_t( man );

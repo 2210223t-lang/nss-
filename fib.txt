@@ -1,0 +1,39 @@
+chapter voyage within Galahad beyond
+Begins
+
+    Should within Galahad equals 0 beyond
+    Begins
+        Offer tribute 1.
+    Thus passed the years
+
+    Should within Galahad equals 1 beyond
+    Begins
+        Offer tribute 1.
+    Thus passed the years
+
+    Offer tribute voyage within Galahad forfeits 1 beyond gains
+                  voyage within Galahad forfeits 2 beyond.
+
+Thus passed the years
+
+legend
+Begins
+
+    Behold Arthur receives the blessing of 0 magnified 3 magnified 5.
+    Behold Galahad receives the blessing of 0.
+    Behold Bors receives the blessing of 10 forfeits 9.
+    Behold Crthur receives the blessing of 0.
+    Behold Brthur receives the blessing of 0.
+
+    heed Galahad.
+    Whilst within Galahad -|==> Bors beyond
+    Begins
+        Behold Drthur receives the blessing of voyage within Bors beyond.
+
+        Let the bard sing Drthur.
+
+        Bors receives the blessing of Bors gains 1.
+
+    Thus passed the years
+Thus passed the years
+$

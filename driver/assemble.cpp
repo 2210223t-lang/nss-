@@ -4,6 +4,8 @@
 
 #include "legend_config.h"
 #include "log.h"
+#include "util.h"
+
 
 static bool
 assemble_node ( legend_man_t* man, node_t* curr );
@@ -23,20 +25,25 @@ static bool asm_Input    ( legend_man_t* man, node_t* curr );
 static int local_list_variable[ 100 ] = {};
 static int variable_count = 0;
 static size_t count = 1;
+static bool in_legend = false;
 
 
 //============Assembling IO stream===========
 static bool
 asm_Print ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     assert( man );
     assert( curr );
 
     node_t* arg = curr->left;
 
-    fprintf( man->asm_file, "PUSH [ RBP + %d ]\n"
-                            "OUT\n"
-                            "POP\n", local_list_variable[ arg->data.varia ] - 1 );
+    if ( !asm_Formula( man, curr->left ) )
+        return false;
+
+    fputs( "OUT\nPOP\n", man->asm_file );
 
     return true;
 }
@@ -45,6 +52,9 @@ asm_Print ( legend_man_t* man, node_t* curr )
 static bool
 asm_Input ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     assert( man );
     assert( curr );
 
@@ -60,6 +70,9 @@ asm_Input ( legend_man_t* man, node_t* curr )
 static bool
 asm_call_handle ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     assert( man );
     assert( curr );
 
@@ -94,6 +107,9 @@ asm_call_handle ( legend_man_t* man, node_t* curr )
 static bool
 asm_Formula ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     assert( man );
     assert( curr );
 
@@ -135,7 +151,8 @@ asm_Formula ( legend_man_t* man, node_t* curr )
 
                 default:
                     printlg( "Error: unknown formula in line %zu.\n", curr->line );
-                    exit ( 1 );
+                    man->stat = Error_leg;
+                    return Error_leg;
             }
     }
     return true;
@@ -146,6 +163,9 @@ asm_Formula ( legend_man_t* man, node_t* curr )
 static void
 determine_var_code ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return;
+
     assert( curr );
     assert( man );
 
@@ -168,6 +188,9 @@ determine_var_code ( legend_man_t* man, node_t* curr )
 static bool
 asm_Function ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     assert( man );
     assert( curr );
 
@@ -202,6 +225,9 @@ asm_Function ( legend_man_t* man, node_t* curr )
 static bool
 asm_For ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     assert( man );
     assert( curr );
 
@@ -234,6 +260,9 @@ asm_For ( legend_man_t* man, node_t* curr )
 static bool
 asm_While ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     assert( man );
     assert( curr );
 
@@ -246,7 +275,7 @@ asm_While ( legend_man_t* man, node_t* curr )
 
     result *= asm_Formula( man, curr->left->left );
     result *= asm_Formula( man, curr->left->right );
-    fprintf( man->asm_file, "DIV\n"
+    fprintf( man->asm_file, "SUB\n"
                             "POP\n" );
     size_t temp = count++;
     switch ( curr->left->data.opera )
@@ -255,18 +284,21 @@ asm_While ( legend_man_t* man, node_t* curr )
             fprintf( man->asm_file, "JMPN :%zu\n", temp );
             break;
         case LESS_INTERP:
-            fprintf( man->asm_file, "JMPP :%zu\n", temp );
+            fprintf( man->asm_file, "JMPP :%zu\n"
+                                    "JMPZ :%zu\n", temp, temp );
+            break;
             break;
         case EQUAL_INTERP:
             fprintf( man->asm_file, "JMPZ :%zu\n", temp );
             break;
         default:
             printlg( "Fatal failure. %s:%d\n", __FILE__, __LINE__ );
-            exit ( 1 );
+            man->stat = Error_leg;
+            return Error_leg;
     }
 
     result *= assemble_node( man, curr->right );
-    fprintf( man->asm_file, "JMP :%zu"
+    fprintf( man->asm_file, "JMP :%zu\n"
                             ":%zu\n", back, temp );
     fprintf( man->asm_file, "#==============\n\n" );
     return result;
@@ -276,10 +308,14 @@ asm_While ( legend_man_t* man, node_t* curr )
 static bool
 asm_If ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     assert( man );
     assert( curr );
 
     bool result = true;
+    const size_t end_label = count++;
 
     fprintf( man->asm_file, "#If_on_line_%zu\n", curr->line );
 
@@ -290,23 +326,28 @@ asm_If ( legend_man_t* man, node_t* curr )
     switch ( curr->left->data.opera )
     {
         case MORE_INTERP:
-            fprintf( man->asm_file, "JMPN :%zu\n", count );
+            fprintf( man->asm_file, "JMPN :%zu\n"
+                                    "JMPZ :%zu\n", end_label, end_label );
             break;
+
         case LESS_INTERP:
-            fprintf( man->asm_file, "JMPP :%zu\n", count );
+            fprintf( man->asm_file, "JMPP :%zu\n"
+                                    "JMPZ :%zu\n", end_label, end_label );
             break;
+
         case EQUAL_INTERP:
             fprintf( man->asm_file, "JMPP :%zu\n"
-                                    "JMPN :%zu\n", count, count );
+                                    "JMPN :%zu\n", end_label, end_label );
             break;
-        default:
-            printlg( "Fatal failure. %s:%d\n", __FILE__, __LINE__ );
-            exit ( 1 );
+                default:
+                    printlg( "Fatal failure. %s:%d\n", __FILE__, __LINE__ );
+                    man->stat = Error_leg;
+                    return Error_leg;
     }
 
     result *= assemble_node( man, curr->right );
 
-    fprintf( man->asm_file, ":%zu\n", count++ );
+    fprintf( man->asm_file, ":%zu\n", end_label );
     fprintf( man->asm_file, "#==============\n\n" );
     return result;
 }
@@ -315,6 +356,9 @@ asm_If ( legend_man_t* man, node_t* curr )
 static bool
 asm_Return ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     assert( man );
     assert( curr );
 
@@ -324,8 +368,7 @@ asm_Return ( legend_man_t* man, node_t* curr )
 
     result = asm_Formula( man, curr->left );
 
-    fprintf( man->asm_file, "POP RAX\n"
-                            "RET\n\n" );
+    fprintf( man->asm_file, "POP RAX\n%s\n\n", in_legend ? "HLT" : "RET" );
 
     return result;
 }
@@ -334,6 +377,9 @@ asm_Return ( legend_man_t* man, node_t* curr )
 static bool
 asm_Assign ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     assert( man );
     assert( curr );
 
@@ -360,6 +406,9 @@ asm_Assign ( legend_man_t* man, node_t* curr )
 static bool
 assemble_node ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     assert( man );
     assert( curr );
 
@@ -379,11 +428,16 @@ assemble_node ( legend_man_t* man, node_t* curr )
                     if ( curr->data.opera == ROOT_INTERP )
                         fputs( "JMP :LegendEntry\n PUSH 0\n POP RBX\n", man->asm_file );
                     else
+                    {
                         fputs( ":LegendEntry\n", man->asm_file );
+                        in_legend = true;
+                    }
                     if ( curr->left )
                         assemble_node( man, curr->left );
                     if ( curr->right )
                         assemble_node( man , curr->right );
+                    if ( curr->data.opera == MAIN_INTERP )
+                        in_legend = false;
                     break;
                 case ASSIGN_INTERP: asm_Assign( man, curr ); break;
                 case COMMA_INTERP:
@@ -415,9 +469,12 @@ assemble_node ( legend_man_t* man, node_t* curr )
 bool
 assemble_legend ( legend_man_t* man )
 {
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
     assert( man );
 
-    man->asm_file = fopen( "code/test.txt", "w" );
+    man->asm_file = fopend( "code/test.txt", "w" );
 
     fprintf( man->asm_file, "PUSH 1\n"
                             "POP RBP\n" );
@@ -425,7 +482,7 @@ assemble_legend ( legend_man_t* man )
     bool res =  assemble_node( man, man->code.top );
     fprintf( man->asm_file, "HLT\n" );
 
-    fclose( man->asm_file );
+    fclosed( man->asm_file, "code/test.txt" );
 
     return res;
 }

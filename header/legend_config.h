@@ -15,6 +15,14 @@ data_types_e
     CALL_CODE  = 6,
 };
 
+enum
+name_types_e
+{
+    KNIGHT_CODE = 1,
+    DYNASTY_CODE = 2,
+    FUNCTION_CODE = 3,
+};
+
 // TODO: struct for tokens
 enum opera_codes_e
 {
@@ -139,7 +147,7 @@ enum opera_codes_e
 enum
 Errors_legend
 {
-    Success_leg = 0,
+    Success_Legend = 0,
     Error_leg = -1,
 };
 
@@ -150,6 +158,7 @@ struct
     char* name;
     size_t size;
     size_t age;
+    name_types_e type;
     //FIXME add type reading
 } name_data_t;
 
@@ -228,6 +237,8 @@ struct
     size_t var_size;
     size_t func_id;
     FILE* asm_file;
+    bool verbose;
+    Errors_legend stat;
 } legend_man_t;
 
 

@@ -124,7 +124,7 @@ Errors_legend
 simplify_func ( node_t* curr )
 {
     if ( !curr )
-        return Success_leg;
+        return Success_Legend;
 
     simplify_func( curr->left );
     simplify_func( curr->right );
@@ -138,5 +138,5 @@ simplify_func ( node_t* curr )
         curr->right = nullptr;
     }
 
-    return Success_leg;
+    return Success_Legend;
 }

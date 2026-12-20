@@ -3,91 +3,86 @@ POP RBP
 JMP :LegendEntry
  PUSH 0
  POP RBX
-#Init_of_func_<voyage>
-:voyage
+#Init_of_func_<koren>
+:koren
 PUSH RBP
 PUSH RBX
 ADD
 POP RBP
-POP [ RBP + 2 ]
-POP [ RBP + 1 ]
 POP [ RBP + 0 ]
-PUSH 3
+PUSH 1
 POP RBX
-#If_on_line_2
-#---<Galahad>---
+#Assignment_of_<two_payalnic>
+PUSH 1
+PUSH RBX
+ADD
+POP RBX
+#---<one_payalnic>---
 PUSH [ RBP + 0 ]
-PUSH 0.000000
-SUB
-POP
-JMPP :1
-JMPN :1
-#Returning_func
 PUSH 1.000000
-POP RAX
-RET
+ADD
+POP [ RBP + 1 ]
 
+#Assignment_of_<three_payalnic>
+PUSH 1
+PUSH RBX
+ADD
+POP RBX
+#---<two_payalnic>---
+PUSH [ RBP + 1 ]
+#---<one_payalnic>---
+PUSH [ RBP + 0 ]
+#---<two_payalnic>---
+PUSH [ RBP + 1 ]
+DIV
+ADD
+PUSH 2.000000
+DIV
+POP [ RBP + 2 ]
+
+#If_on_line_7
 :1
-#==============
-
-#If_on_line_6
-#---<Galahad>---
-PUSH [ RBP + 0 ]
-PUSH 1.000000
+#---<three_payalnic>---
+PUSH [ RBP + 2 ]
+#---<two_payalnic>---
+PUSH [ RBP + 1 ]
 SUB
 POP
 JMPP :2
-JMPN :2
-#Returning_func
-PUSH 1.000000
-POP RAX
-RET
+JMPZ :2
+#Assignment_of_<two_payalnic>
+#---<three_payalnic>---
+PUSH [ RBP + 2 ]
+POP [ RBP + 1 ]
 
+#Assignment_of_<three_payalnic>
+#---<two_payalnic>---
+PUSH [ RBP + 1 ]
+#---<one_payalnic>---
+PUSH [ RBP + 0 ]
+#---<two_payalnic>---
+PUSH [ RBP + 1 ]
+DIV
+ADD
+PUSH 2.000000
+DIV
+POP [ RBP + 2 ]
+
+JMP :1
 :2
 #==============
 
 #Returning_func
-#Call_of_func_<voyage>
-PUSH RBP
-PUSH RBX
-#---<Galahad>---
-PUSH [ RBP + 0 ]
-PUSH 1.000000
-SUB
-#---<Bors>---
+#---<two_payalnic>---
 PUSH [ RBP + 1 ]
-#---<Tristan>---
-PUSH [ RBP + 2 ]
-CALL :voyage
-
-POP RBX
-POP RBP
-PUSH RAX
-#==============
-
-#Call_of_func_<voyage>
-PUSH RBP
-PUSH RBX
-#---<Galahad>---
-PUSH [ RBP + 0 ]
-PUSH 2.000000
-SUB
-CALL :voyage
-
-POP RBX
-POP RBP
-PUSH RAX
-#==============
-
-ADD
 POP RAX
 RET
 
 RET
-#End_of_<voyage>
+#End_of_<koren>
 
 :LegendEntry
-#Assignment_of_<Arthur>
+#Assignment_of_<one_payalnic>
 PUSH 1
 PUSH RBX
 ADD
@@ -95,7 +90,7 @@ POP RBX
 PUSH 0.000000
 POP [ RBP + 0 ]
 
-#Assignment_of_<Crthur>
+#Assignment_of_<two_payalnic>
 PUSH 1
 PUSH RBX
 ADD
@@ -103,7 +98,7 @@ POP RBX
 PUSH 0.000000
 POP [ RBP + 1 ]
 
-#Assignment_of_<Brthur>
+#Assignment_of_<three_payalnic>
 PUSH 1
 PUSH RBX
 ADD
@@ -111,32 +106,269 @@ POP RBX
 PUSH 0.000000
 POP [ RBP + 2 ]
 
-IN
-POP [ RBP + 0 ]
-#Assignment_of_<Drthur>
+#Assignment_of_<root_count>
 PUSH 1
 PUSH RBX
 ADD
 POP RBX
-#Call_of_func_<voyage>
+PUSH 0.000000
+POP [ RBP + 3 ]
+
+#Assignment_of_<root_value>
+PUSH 1
+PUSH RBX
+ADD
+POP RBX
+PUSH 0.000000
+POP [ RBP + 4 ]
+
+IN
+POP [ RBP + 0 ]
+IN
+POP [ RBP + 1 ]
+IN
+POP [ RBP + 2 ]
+#If_on_line_39
+#---<one_payalnic>---
+PUSH [ RBP + 0 ]
+PUSH 0.000000
+SUB
+POP
+JMPP :3
+JMPN :3
+#If_on_line_42
+#---<two_payalnic>---
+PUSH [ RBP + 1 ]
+PUSH 0.000000
+SUB
+POP
+JMPP :4
+JMPN :4
+#If_on_line_45
+#---<three_payalnic>---
+PUSH [ RBP + 2 ]
+PUSH 0.000000
+SUB
+POP
+JMPP :5
+JMPN :5
+#Assignment_of_<root_count>
+#---<root_count>---
+PUSH [ RBP + 3 ]
+PUSH 1.000000
+SUB
+POP [ RBP + 3 ]
+
+#---<root_count>---
+PUSH [ RBP + 3 ]
+OUT
+POP
+#Returning_func
+PUSH 0.000000
+POP RAX
+HLT
+
+:5
+#==============
+
+#Assignment_of_<root_count>
+PUSH 0.000000
+POP [ RBP + 3 ]
+
+#---<root_count>---
+PUSH [ RBP + 3 ]
+OUT
+POP
+#Returning_func
+PUSH 0.000000
+POP RAX
+HLT
+
+:4
+#==============
+
+#Assignment_of_<root_count>
+PUSH 1.000000
+POP [ RBP + 3 ]
+
+#---<root_count>---
+PUSH [ RBP + 3 ]
+OUT
+POP
+#Assignment_of_<root_value>
+PUSH 0.000000
+#---<three_payalnic>---
+PUSH [ RBP + 2 ]
+SUB
+#---<two_payalnic>---
+PUSH [ RBP + 1 ]
+DIV
+POP [ RBP + 4 ]
+
+#---<root_value>---
+PUSH [ RBP + 4 ]
+OUT
+POP
+#Returning_func
+PUSH 0.000000
+POP RAX
+HLT
+
+:3
+#==============
+
+#Assignment_of_<four_payalnic>
+PUSH 1
+PUSH RBX
+ADD
+POP RBX
+#---<two_payalnic>---
+PUSH [ RBP + 1 ]
+#---<two_payalnic>---
+PUSH [ RBP + 1 ]
+MULT
+PUSH 4.000000
+#---<one_payalnic>---
+PUSH [ RBP + 0 ]
+MULT
+#---<three_payalnic>---
+PUSH [ RBP + 2 ]
+MULT
+SUB
+POP [ RBP + 5 ]
+
+#If_on_line_78
+#---<four_payalnic>---
+PUSH [ RBP + 5 ]
+PUSH 0.000000
+SUB
+POP
+JMPP :6
+JMPZ :6
+#Assignment_of_<root_count>
+PUSH 0.000000
+POP [ RBP + 3 ]
+
+#---<root_count>---
+PUSH [ RBP + 3 ]
+OUT
+POP
+#Returning_func
+PUSH 0.000000
+POP RAX
+HLT
+
+:6
+#==============
+
+#If_on_line_89
+#---<four_payalnic>---
+PUSH [ RBP + 5 ]
+PUSH 0.000000
+SUB
+POP
+JMPP :7
+JMPN :7
+#Assignment_of_<root_count>
+PUSH 1.000000
+POP [ RBP + 3 ]
+
+#---<root_count>---
+PUSH [ RBP + 3 ]
+OUT
+POP
+#Assignment_of_<root_value>
+PUSH 0.000000
+#---<two_payalnic>---
+PUSH [ RBP + 1 ]
+SUB
+PUSH 2.000000
+#---<one_payalnic>---
+PUSH [ RBP + 0 ]
+MULT
+DIV
+POP [ RBP + 4 ]
+
+#---<root_value>---
+PUSH [ RBP + 4 ]
+OUT
+POP
+#Returning_func
+PUSH 0.000000
+POP RAX
+HLT
+
+:7
+#==============
+
+#Assignment_of_<five_payalnic>
+PUSH 1
+PUSH RBX
+ADD
+POP RBX
+#Call_of_func_<koren>
 PUSH RBP
 PUSH RBX
-#---<Arthur>---
-PUSH [ RBP + 0 ]
-#---<Brthur>---
-PUSH [ RBP + 2 ]
-#---<Crthur>---
-PUSH [ RBP + 1 ]
-CALL :voyage
+#---<four_payalnic>---
+PUSH [ RBP + 5 ]
+CALL :koren
 
 POP RBX
 POP RBP
 PUSH RAX
 #==============
 
+POP [ RBP + 6 ]
+
+#Assignment_of_<root_count>
+PUSH 2.000000
 POP [ RBP + 3 ]
 
-PUSH [ RBP + 2 ]
+#---<root_count>---
+PUSH [ RBP + 3 ]
 OUT
 POP
+#Assignment_of_<root_value>
+PUSH 0.000000
+#---<two_payalnic>---
+PUSH [ RBP + 1 ]
+SUB
+#---<five_payalnic>---
+PUSH [ RBP + 6 ]
+SUB
+PUSH 2.000000
+#---<one_payalnic>---
+PUSH [ RBP + 0 ]
+MULT
+DIV
+POP [ RBP + 4 ]
+
+#---<root_value>---
+PUSH [ RBP + 4 ]
+OUT
+POP
+#Assignment_of_<root_value>
+PUSH 0.000000
+#---<two_payalnic>---
+PUSH [ RBP + 1 ]
+SUB
+#---<five_payalnic>---
+PUSH [ RBP + 6 ]
+ADD
+PUSH 2.000000
+#---<one_payalnic>---
+PUSH [ RBP + 0 ]
+MULT
+DIV
+POP [ RBP + 4 ]
+
+#---<root_value>---
+PUSH [ RBP + 4 ]
+OUT
+POP
+#Returning_func
+PUSH 0.000000
+POP RAX
+HLT
+
 HLT

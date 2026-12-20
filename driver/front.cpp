@@ -46,6 +46,9 @@ get_e ( legend_man_t* man, node_t** curr );
 static node_t*
 get_p ( legend_man_t* man, node_t** curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     node_t* res = *curr;
 
     checka( res, "Expected expression.\n\n" );
@@ -83,6 +86,9 @@ get_p ( legend_man_t* man, node_t** curr )
 static node_t*
 get_pow ( legend_man_t* man, node_t** curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     node_t* res = *curr;
     node_t* val = get_p( man, &res );
 
@@ -103,6 +109,9 @@ get_pow ( legend_man_t* man, node_t** curr )
 static node_t*
 get_t ( legend_man_t* man, node_t** curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     node_t* res = *curr;
     node_t* val = get_pow( man, &res );
 
@@ -125,6 +134,9 @@ get_t ( legend_man_t* man, node_t** curr )
 static node_t*
 get_e ( legend_man_t* man, node_t** curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     node_t* res = *curr;
     node_t* val = get_t( man, &res );
 
@@ -147,6 +159,9 @@ get_e ( legend_man_t* man, node_t** curr )
 static node_t*
 get_Formula ( legend_man_t* man, node_t* curr, node_t** end )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
     assert( end );
 
@@ -160,18 +175,21 @@ get_Formula ( legend_man_t* man, node_t* curr, node_t** end )
 static node_t*
 get_Stream ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
     assert( curr );
 
     node_t* res = curr->right;
     checka ( res, "Error: statement ended way too early.\n" );
-    res = res ->right;
+    res = res->right;
 
     curr->left = curr->right;
     curr->right = nullptr;
     curr->left->right = nullptr;
 
-    checka ( curr->left->type == VARIA_CODE, "Expected variable" );
+    checka ( curr->left->type == VARIA_CODE || curr->left->type == KONST_CODE, "Expected variable" );
 
     checka( res && res->type == OPERA_CODE && res->data.opera == END_STATEMENT_INTERP,
             "Expected end of the statement.\n\n" );
@@ -183,6 +201,9 @@ get_Stream ( legend_man_t* man, node_t* curr )
 static node_t*
 get_Params_call ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
     assert( curr );
 
@@ -205,7 +226,8 @@ get_Params_call ( legend_man_t* man, node_t* curr )
     if ( !res || res->type != OPERA_CODE || res->data.opera != CLOS_BRACKET_INTERP )
     {
         printlg( "Error: %zu line, missing closing bracket.\n\n", res ? res->line : curr->line );
-        exit ( 1 );
+        man->stat = Error_leg;
+        return nullptr;
     }
     return res->right;
 }
@@ -214,6 +236,9 @@ get_Params_call ( legend_man_t* man, node_t* curr )
 static node_t*
 cal_Function ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
     assert( curr );
 
@@ -229,6 +254,9 @@ cal_Function ( legend_man_t* man, node_t* curr )
 static node_t*
 get_Var ( legend_man_t* man, node_t* curr, node_t** end )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
     assert( curr );
 
@@ -237,6 +265,7 @@ get_Var ( legend_man_t* man, node_t* curr, node_t** end )
 
     node_t* res = declaration ? curr->right : curr;
     checkp( res && res->type == VARIA_CODE, "Expected variable.\n\n" );
+    man->variables[ res->data.opera ].code = KNIGHT_CODE;
     size_t last_init = man->variables[ res->data.varia ].last_init;
 
     if ( declaration )
@@ -264,6 +293,9 @@ get_Var ( legend_man_t* man, node_t* curr, node_t** end )
 static node_t*
 get_Condition ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
     assert( curr );
 
@@ -293,6 +325,9 @@ get_Condition ( legend_man_t* man, node_t* curr )
 static node_t*
 get_Condition_loop ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
     assert( curr );
 
@@ -314,6 +349,9 @@ get_Condition_loop ( legend_man_t* man, node_t* curr )
 static node_t*
 get_For ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
     assert( curr );
 
@@ -339,6 +377,9 @@ get_For ( legend_man_t* man, node_t* curr )
 static node_t*
 get_Statement ( legend_man_t* man, node_t* curr, node_t** stmt )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
     assert( curr );
     assert( stmt );
@@ -387,6 +428,9 @@ get_Statement ( legend_man_t* man, node_t* curr, node_t** stmt )
 static node_t*
 get_Body ( legend_man_t* man, node_t* curr, node_t** end )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
     assert( curr );
     assert( end );
@@ -438,6 +482,9 @@ get_Body ( legend_man_t* man, node_t* curr, node_t** end )
 static node_t*
 get_Params ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
     assert( curr );
 
@@ -456,7 +503,8 @@ get_Params ( legend_man_t* man, node_t* curr )
         if ( res->type != VARIA_CODE )
         {
             printlg( "Error: %zu line: missing expected variable.\n\n", res->line );
-            exit ( 1 );
+            man->stat = Error_leg;
+            return nullptr;
         }
         man->variables[ res->data.varia ].last_init = man->func_id;
         res = res->right;
@@ -465,7 +513,8 @@ get_Params ( legend_man_t* man, node_t* curr )
     if ( res->type != OPERA_CODE || res->data.opera != CLOS_BRACKET_INTERP )
     {
         printlg( "Error: %zu line, missing closing bracket.\n\n", res->line );
-        exit ( 1 );
+        man->stat = Error_leg;
+        return nullptr;
     }
     return res->right;
 }
@@ -474,6 +523,9 @@ get_Params ( legend_man_t* man, node_t* curr )
 static node_t*
 get_Main ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
     assert( curr );
 
@@ -489,6 +541,9 @@ get_Main ( legend_man_t* man, node_t* curr )
 static node_t*
 get_Function ( legend_man_t* man, node_t* curr )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
     assert( curr );
 
@@ -499,6 +554,7 @@ get_Function ( legend_man_t* man, node_t* curr )
     if ( curr->type == VARIA_CODE )
     {
         curr->type = FUNC_CODE;
+        // man->variables[ curr->data.opera ].code = FUNCTION_CODE;
 
         if ( res->type == OPERA_CODE && res->data.opera == OPEN_BRACKET_INTERP )
         {
@@ -516,14 +572,16 @@ get_Function ( legend_man_t* man, node_t* curr )
         else
         {
             printlg( "Error: missing body function in %zu line.\n\n", res->line );
-            exit ( 1 );
+            man->stat = Error_leg;
+            return nullptr;
         }
         return res;
     }
     else
     {
         printlg( "Error: incorrect formula in %zu line.\n\n", curr->line );
-        exit ( 1 );
+        man->stat = Error_leg;
+        return nullptr;
     }
 }
 
@@ -531,6 +589,9 @@ get_Function ( legend_man_t* man, node_t* curr )
 static Errors_legend
 get_G ( legend_man_t* man )
 {
+    if ( !man || man->stat != Success_Legend )
+        return Error_leg;
+
     assert( man );
 
     node_t* free = man->code.top;
@@ -559,18 +620,18 @@ get_G ( legend_man_t* man )
         printlg( "Error: legend." );//TODO add better, mb legend-related logging
         return Error_leg;
     }
-    return Success_leg;
+    return Success_Legend;
 }
 
 Errors_legend
 range_code ( legend_man_t* man )
 {
+    if ( !man || man->stat != Success_Legend )
+        return Error_leg;
+
     assert( man );
 
     node_t* curr = man->code.top;
     return get_G( man );
     //TODO mb implement asm inline
-
-
-    return Success_leg;
 }

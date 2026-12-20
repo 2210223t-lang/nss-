@@ -186,7 +186,7 @@ static const terminal_word list[] =
     { "falleth",     FALLS_INTERP    },
 
     // Duels
-    { "chaleng­eth", CHALLENGES_INTERP },
+    { "chalengeth", CHALLENGES_INTERP },
     { "duell",       DUEL_INTERP       },
 
     // Logging
@@ -231,6 +231,9 @@ is_opera ( char cursor );
 static size_t
 add_varia ( legend_man_t* man, char* name )
 {
+    if ( !man || man->stat != Success_Legend )
+        return SIZE_MAX;
+
     assert( man );
     assert( name );
 
@@ -250,6 +253,9 @@ add_varia ( legend_man_t* man, char* name )
 static size_t
 handle_varia ( legend_man_t* man, char* name )
 {
+    if ( !man || man->stat != Success_Legend )
+        return SIZE_MAX;
+
     assert( man );
     assert( name );
 
@@ -334,12 +340,16 @@ handle_error ( char* cursor, const size_t line )
     while ( is_opera( *cursor ) )
     {
         was_printed = true;
+        printlg( "<%d>", *cursor );
         printlg( "%c", *( cursor++ ) );
     }
     if ( !was_printed )
         while( ( 'a' <= *cursor && *cursor <= 'z' ) ||
                ( 'A' <= *cursor && *cursor <= 'Z' ) || *cursor == '_' )
+        {
+            printlg( "<%d>", *cursor );
             printlg( "%c", *( cursor++ ) );
+        }
     printlg( ">\n\n" );
 }
 
@@ -371,6 +381,9 @@ read_word ( char** cursor )
 static Errors_legend
 handle_word ( legend_man_t* man, char** cursor, node_t** curr, size_t line )
 {
+    if ( !man || man->stat != Success_Legend )
+        return Error_leg;
+
     assert( man );
     assert( cursor );
     assert( *cursor );
@@ -385,7 +398,7 @@ handle_word ( legend_man_t* man, char** cursor, node_t** curr, size_t line )
     if ( !strcmp( name, "wanderer" ) )
     {
         free( name );
-        return Success_leg;
+        return Success_Legend;
     }
 
     while ( list[ i ].label && !res )
@@ -408,13 +421,16 @@ handle_word ( legend_man_t* man, char** cursor, node_t** curr, size_t line )
         ( *curr )->right = res;
 
     *curr = res;
-    return Success_leg;
+    return Success_Legend;
 }
 
 
 static Errors_legend
 handle_num( legend_man_t* man, char** cursor, node_t** curr, const size_t line )
 {
+    if ( !man || man->stat != Success_Legend )
+        return Error_leg;
+
     assert( man );
     assert( cursor );
     assert( *cursor );
@@ -435,7 +451,7 @@ handle_num( legend_man_t* man, char** cursor, node_t** curr, const size_t line )
         ( *curr )->right = res;
 
     *curr = res;
-    return Success_leg;
+    return Success_Legend;
 }
 
 
@@ -456,6 +472,9 @@ is_opera ( char cursor )
 static Errors_legend
 handle_opera ( legend_man_t* man, char** cursor, node_t** curr, const size_t line )
 {
+    if ( !man || man->stat != Success_Legend )
+        return Error_leg;
+
     assert( man );
     assert( cursor );
     assert( *cursor );
@@ -485,13 +504,16 @@ handle_opera ( legend_man_t* man, char** cursor, node_t** curr, const size_t lin
 
     free( val );
     *curr = res;
-    return Success_leg;
+    return Success_Legend;
 }
 
 
 static Errors_legend
 tokenize ( legend_man_t* man, char* text )
 {
+    if ( !man || man->stat != Success_Legend )
+        return Error_leg;
+
     assert( man );
     assert( text );
 
@@ -506,7 +528,7 @@ tokenize ( legend_man_t* man, char* text )
         {
             case '$'://TODO maybe change final char
                 printlg( "End of tokenization.\n\n" );
-                return Success_leg;
+                return Success_Legend;
 
             case '\0':
                 printlg( "Failed tokenization: missing final symbol.\n\n" );
@@ -585,6 +607,9 @@ merge_tokens ( node_t* curr,
 static Errors_legend
 cat_tokens ( legend_man_t* man )
 {
+    if ( !man || man->stat != Success_Legend )
+        return Error_leg;
+
     assert( man );
 
     node_t* curr = man->code.top->right;
@@ -647,7 +672,7 @@ cat_tokens ( legend_man_t* man )
         curr = curr->right;
     }
 
-    return Success_leg;
+    return Success_Legend;
 }
 //=====================================================
 
@@ -656,6 +681,9 @@ cat_tokens ( legend_man_t* man )
 Errors_legend
 handle_token ( legend_man_t* man, const char* filename )
 {
+    if ( !man || man->stat != Success_Legend )
+        return Error_leg;
+
     assert( man );
 
     //==========Stream-related block===========
@@ -671,7 +699,7 @@ handle_token ( legend_man_t* man, const char* filename )
     //===============================================
 
     //===========Extra loop for cat============
-    checki( cat_tokens( man ) == Success_leg, "Error: tokenization failure." );
+    checki( cat_tokens( man ) == Success_Legend, "Error: tokenization failure." );
 
-    return Success_leg;
+    return Success_Legend;
 }

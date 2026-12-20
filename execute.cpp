@@ -1,4 +1,6 @@
 #include <getopt.h>
+#include <assert.h>
+#include <stdio.h>
 
 #include "legend_config.h"
 #include "token.h"
@@ -8,47 +10,147 @@
 #include "assemble.h"
 #include "cross.h"
 #include "middle.h"
+#include "util.h"
+
+
+bool
+read_ast_mode ( legend_man_t* man )
+{
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
+    assert( man );
+
+    printdb( "Starting mode of converting legend into byn format.\n\n" );
+
+    if ( handle_token( man, optarg ) != Success_Legend )
+    {
+        printdb( "Error: tokenizer failure.\n\n" );
+        return false;
+    }
+    if ( range_code( man ) != Success_Legend  )
+    {
+        printdb( "Error: lexer failure.\n\n" );
+        return false;
+    }
+    if ( simplify_func( man->code.top ) != Success_Legend )
+    {
+        printdb( "Error: middle-end failure.\n\n" );
+        return false;
+    }
+    if ( write( man ) != Success_Legend )
+    {
+        printdb( "Error: writing into byn format failure.\n\n" );
+        return false;
+    }
+    return true;
+}
+
+
+bool
+compile_leg ( legend_man_t* man )
+{
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
+    assert( man );
+
+    printdb( "Starting compiling mode from legend lang.\n\n" );
+
+    if ( handle_token( man, optarg ) != Success_Legend )
+    {
+        printdb( "Error: tokenizer failure.\n\n" );
+        return false;
+    }
+    if ( range_code( man ) != Success_Legend  )
+    {
+        printdb( "Error: lexer failure.\n\n" );
+        return false;
+    }
+    if ( simplify_func( man->code.top ) != Success_Legend )
+    {
+        printdb( "Error: middle-end failure.\n\n" );
+        return false;
+    }
+    if ( !assemble_legend( man ) )
+    {
+        printdb( "Error: assembling failure.\n\n" );
+        return false;
+    }
+    return true;
+}
+
+
+bool
+write_leg ( legend_man_t* man )
+{
+    if ( !man || man->stat != Success_Legend )
+        return false;
+
+    printdb( "Starting mode of writing legend lang from byn format.\n\n" );
+
+    if ( read( man, optarg ) != Success_Legend )
+    {
+        printdb( "Error: reading ast byn forman.\n\n" );
+        return false;
+    }
+    FILE* out = fopend( "code/cross.txt", "w" );
+    if ( print_legend( man, out ) != Success_Legend )
+    {
+        printdb( "Error: printing legend lang.\n\n" );
+        return false;
+    }
+    return true;
+}
 
 
 bool
 terminal ( int argc, char** argv, legend_man_t* man )
 {
 
-    int ch = 0;
+    assert( man );
 
-    while ( ( ch = getopt( argc, argv, "r:c:w:" ) ) != -1 )
+    FILE* out = 0;
+    int ch = 0;
+    int mode = 0;
+
+    man->stat = Success_Legend;
+    man->verbose = false;
+
+    while ( ( ch = getopt( argc, argv, "vr:c:w:" ) ) != -1 )
     {
         switch ( ch )
         {
             case 'r':
-                if ( handle_token( man, optarg ) != Success_leg ||
-                     range_code( man ) != Success_leg ||
-                     simplify_func( man->code.top ) != Success_leg )
-                    printf( "Error fo reading\n" );
-                write( man );
-                return true;
+                mode = 1;
+                break;
 
             case 'c':
-                if ( handle_token( man, optarg ) != Success_leg ||
-                     range_code( man ) != Success_leg ||
-                     simplify_func( man->code.top ) != Success_leg )
-                    printf( "Error fo reading\n" );
-                return assemble_legend( man );
+                mode = 2;
+                break;
 
             case 'w':
-                if ( read( man, optarg ) != Success_leg )
-                {
-                    fprintf( stderr, "Cannot read AST dump: %s\n", optarg );
-                    return false;
-                }
-                return print_legend( man, fopen( "code/cross.txt", "w" ) ) == Success_leg;
+                mode = 3;
+                break;
+
+            case 'v':
+                man->verbose = true;
+                break;
 
             default:
                 printf( "Getopt failure, try again\n" );
                 return 0;
         }
     }
-    return 0;
+
+    if ( mode == 1 )
+        return read_ast_mode( man );
+    else if ( mode == 2 )
+        return compile_leg( man );
+    else if ( mode == 3 )
+        return write_leg( man );
+
+    return false;
 }
 
 

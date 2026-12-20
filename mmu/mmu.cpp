@@ -22,7 +22,7 @@ extend_mmu ( mmu_man_t* mmu )
     mmu->area = ( zone_t* ) realloc( mmu->area, mmu->capacity * sizeof ( zone_t ) );
 
     checki( mmu->area, "Error: failed to extend mmu." );
-    return Success_leg;
+    return Success_Legend;
 }
 
 static Errors_legend
@@ -31,27 +31,30 @@ init_new_zone ( mmu_man_t* mmu )
     assert( mmu );
 
     if ( ++mmu->quantity > mmu->capacity )
-        if ( extend_mmu ( mmu ) != Success_leg )
+        if ( extend_mmu ( mmu ) != Success_Legend )
             return Error_leg;
 
     mmu->area[ mmu->quantity - 1 ].quantity = 0;
     mmu->area[ mmu->quantity - 1 ].data_zone = ( char* ) calloc( ZONE_SIZE, sizeof( node_t ) );
 
     checki( mmu->area[ mmu->quantity - 1 ].data_zone, "Error: can't allocate space for new zone." );
-    return Success_leg;
+    return Success_Legend;
 }
 
 
 Errors_legend
 init_mmu ( legend_man_t* man )
 {
+    if ( !man || man->stat != Success_Legend )
+        return Error_leg;
+
     assert( man );
     man->mmu.capacity = MIN_ZONE_QUANTITY;
 
     man->mmu.area = ( zone_t* ) calloc( MIN_ZONE_QUANTITY, sizeof( zone_t ) );
     checki( man->mmu.area, "Error: can't allocate space for mmu." );
 
-    if ( init_new_zone( &man->mmu ) != Success_leg )
+    if ( init_new_zone( &man->mmu ) != Success_Legend )
         return Error_leg;
 
     man->variables = ( variable_man_t* ) calloc( 4, sizeof( variable_man_t ) );
@@ -59,13 +62,16 @@ init_mmu ( legend_man_t* man )
     man->var_count = 0;
 
     was_init = true;
-    return Success_leg;
+    return Success_Legend;
 }
 
 
 node_t*
 find_space_node_t ( legend_man_t* man )
 {
+    if ( !man || man->stat != Success_Legend )
+        return nullptr;
+
     assert( man );
 
     mmu_man_t* mmu = &man->mmu;
@@ -89,7 +95,7 @@ destr_mmu ( legend_man_t* man )
     free( man->mmu.area );
 
     man->mmu = {};
-    return Success_leg;
+    return Success_Legend;
 }
 
 
